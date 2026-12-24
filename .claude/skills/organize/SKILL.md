@@ -1,24 +1,26 @@
-﻿---
+---
 name: organize
-description: Use when the user runs /organize or asks to sort the staging bucket. Sorts everything in _Staging into Projects/, Libraries/, Notes/ following the README convention, and keeps README.md current.
+description: Use when the user runs /organize or asks to sort the staging bucket. Sorts everything in _Staging into Projects/, Libraries/, Notes/ following the folder convention, scans for secrets, keeps project hubs, area indexes and README current, and makes structured git commits.
 ---
 
 # Organize (Claude Compile only)
 
-Sorts `_Staging/` into the structure documented in `README.md`. Only for this folder.
+Sorts `_Staging/` into the structure in `README.md` / `SYSTEM.md`. Read `RULES.md` first.
 
 ## Steps
 
-1. Read `README.md` for the current structure and convention. List everything in `_Staging/` (recursively, with hashes).
-2. Classify each item by reading it (head of the file, zip listing), not just by name:
-   - **Projects/<Name>/<kind>/**: work tied to one project (deployment, patches, design, docs, ...). Add to an existing project when it matches.
-   - **Libraries/<Name>/<kind>/**: reusable utils/libs (package, docs, ...).
-   - **Notes/Guides/<Topic>/**: reference material; **Notes/Diary/**: personal diaries/journals.
+1. Snapshot per RULES section 2 if the vault is dirty. List everything in `_Staging/` (recursively, with MD5 hashes; ignore `.gitkeep`).
+2. **Secret scan** (RULES section 4) on text files and zip entry names. Hits stay in staging and are reported; everything else proceeds.
+3. Classify each item by reading it (file head, zip listing), not just the name:
+   - `Projects/<Name>/<kind>/` - work tied to one project (`deployment`, `patches`, `design`, `docs`...). Join an existing project when it matches.
+   - `Libraries/<Name>/<kind>/` - reusable utils/libs (`package`, `docs`...).
+   - `Notes/Guides/<Topic>/` - reference material. `Notes/Diary/` - personal reflections (RULES section 5).
    - Same document in several formats goes in the same folder.
-3. Duplicates (identical hash to an existing file or another staged item): move the copy to `_Duplicates-to-review/`. Never delete.
-4. If an item's home is genuinely ambiguous (new project vs. existing, unclear purpose), ask the user once, batching all questions. Leave unresolved items in `_Staging/`.
-5. Create folders as needed, move with `Move-Item -LiteralPath`, never overwrite (suffix ` (2)`), don't edit file contents, don't unpack archives.
-6. **Project/library hub:** every Projects/<Name>/ and Libraries/<Name>/ has a hub note <Name>.md (template: see SYSTEM.md). Create it for any new project/lib; for existing ones add new docs to its Docs list and a Log line. Facts from the files only.
-7. Update `README.md` index to reflect new folders/files.
-8. Report a table of `item -> destination`, plus anything left in staging and why. `_Staging/` should end empty except unresolved items.
-
+4. Identical hash to an existing file or another staged item -> `_Duplicates-to-review/`. Never delete.
+5. Genuinely ambiguous (new vs existing project, unclear purpose) -> ask once, batching all questions; leave those in `_Staging/`.
+6. Move with `Move-Item -LiteralPath`, never overwrite (` (2)` suffix), no content edits, don't unpack archives.
+7. **Hubs:** every `Projects/<Name>/` and `Libraries/<Name>/` has `<Name>.md` (template in `SYSTEM.md`). Create it for new ones (facts from the files only; unknown -> "(none recorded yet)"); for existing ones add the new docs to `Docs` and one `Log` line. Open items follow RULES section 3.
+8. **Area index:** for each `Notes/Guides/<Topic>/` area keep `Notes/Guides/Guides.md` current: one line per guide, `- [[title]] / path - what it answers (<=15 words)`, grouped by topic. This is what makes html/pdf guides findable.
+9. Update `README.md` index.
+10. Commit per RULES. One commit per run: `organize(<project|library|multi>): <summary>`, body = `- item -> destination` per item, plus `- left in staging: ... (reason)` if any, `Skill: organize`.
+11. Report a table `item -> destination`, what stayed in staging and why. `_Staging/` ends empty except unresolved items.

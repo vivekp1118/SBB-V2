@@ -1,4 +1,4 @@
-﻿# System - how Claude Compile works
+# System - how Claude Compile works
 
 A personal self-management system for daily software-engineering work: **dump -> organize -> track -> wind up**. Obsidian-compatible markdown throughout.
 
@@ -30,8 +30,9 @@ conversation ------/wind-up-day (end of day)-/
 |---|---|---|
 | `/move-to-staging-bucket` | **Global** (`~/.claude/skills`) | Moves files/folders from anywhere into `_Staging/`. Never overwrites (` (2)` suffix). Doesn't sort. |
 | `/organize` | **Here only** (`.claude/skills`) | Reads each staged item, files it per the folders above, sets duplicates aside, updates `README.md`. Asks once if unsure; never deletes. |
-| `/track-it` | **Global** | Mid-day capture into today's daily note + brainstorm notes. Doesn't close the day. |
-| `/wind-up-day` | **Global** | End-of-day: finalizes today's note, updates brainstorms and `Index.md`. Re-runnable. |
+| `/track-it` | **Global** | Mid-day capture (new content only) into hubs, today's note, brainstorms, or `Inbox.md` for raw ideas. Doesn't close the day. |
+| `/wind-up-day` | **Global** | End-of-day: finalizes today's note (+ today's git commits), hubs, brainstorms, `Index.md`. Re-runnable. |
+| `/weekly-review` | **Global** | Weekly roll-up, Inbox triage, stale-item review, Index collapse. |
 
 ## Journal (`Notes/Journal/`)
 
@@ -64,6 +65,12 @@ What / Where, Status, Docs (links to files in the folder), Decisions, Open (chec
 `/organize` creates and maintains hubs; `/track-it` and `/wind-up-day` add Log lines and sync Open items.
 
 **Obsidian:** open `C:\Claude Compile` as the vault (not just `Notes/Journal`) so `[[KACHINS]]` links from daily notes resolve to the hubs.
+
+## Rules, commits and safety
+
+All skills follow [[RULES]]: 04:00 day boundary, open items only in the project hub, no secrets in notes (scan before filing), and **every run ends in one structured git commit** (`<type>(<scope>): <summary>` with a body listing each change; types `stage`, `organize`, `track`, `windup`, `weekly`, `chore`, `sys`). A snapshot commit precedes any run on a dirty tree, so every skill run can be undone with `git revert`. Nothing is ever pushed.
+
+New files: `Journal/Inbox.md` (raw ideas), `Journal/Weekly/` (weekly notes), `Guides/Guides.md` (what each guide answers).
 
 ## Quality rules
 

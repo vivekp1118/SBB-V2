@@ -1,4 +1,4 @@
-﻿---
+---
 type: project
 status: prototype
 updated: 2026-12-24

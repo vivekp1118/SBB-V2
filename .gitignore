@@ -1,4 +1,4 @@
-﻿# secrets and local state
+# secrets and local state
 .env
 .env.*
 *.pem

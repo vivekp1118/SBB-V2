@@ -1,4 +1,4 @@
-﻿---
+---
 type: library
 status: v1.0.0, partly tested
 updated: 2026-12-24

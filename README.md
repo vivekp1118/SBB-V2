@@ -1,6 +1,6 @@
-﻿# Claude Compile - index
+# Claude Compile - index
 
-Daily engineering work, kept in one place. How it all works: [[SYSTEM]].
+Daily engineering work, kept in one place. How it all works: [[SYSTEM]]. Rules every skill follows: [[RULES]].
 
 ## _Staging/  (the dump: everything lands here first)
 Use the global skill /move-to-staging-bucket from anywhere, then run /organize here to sort it.
