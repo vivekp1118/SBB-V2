@@ -7,7 +7,7 @@ tags: [brainstorm]
 ---
 # Second Brain System
 **Problem:** Keep track of daily work and organize files in one structured, self-managing place.
-**Now:** Built and committed; dry run of the skills under way.
+**Now:** Built and committed; dry run passed end to end.
 
 ## Decisions
 - Dump (`_Staging`) then `/organize`; journal via `/track-it` and `/wind-up-day`
@@ -21,4 +21,4 @@ tags: [brainstorm]
 ## Level log
 | Date | Level | Note |
 |---|---|---|
-| 2026-12-24 | L5 | Built; review fixes applied; dry run started |
+| 2026-12-24 | L5 | Built; review fixes applied; dry run passed |
