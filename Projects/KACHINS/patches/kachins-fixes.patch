@@ -1,0 +1,64 @@
+diff --git a/src/app/admin/(panel)/assets/AssetLibrary.tsx b/src/app/admin/(panel)/assets/AssetLibrary.tsx
+index 6220997..330434d 100644
+--- a/src/app/admin/(panel)/assets/AssetLibrary.tsx
++++ b/src/app/admin/(panel)/assets/AssetLibrary.tsx
+@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
+ import Link from "next/link";
+ import { useAdmin, useAdminFetch, ApiError } from "../../_components/AdminProvider";
+ import { Badge, Button, ConfirmButton, Empty, Field, Notice, PageHeader, Pagination, StatusBadge } from "../../_components/ui";
++import { idempotencyKey } from "@/components/idempotency-key";
+ 
+ type AssetRow = {
+   id: string; name: string; alt: string; role: string; status: string; tags: string[]; current_version: number; created_at: string;
+@@ -210,7 +211,7 @@ function ImportPanel({ onDone }: { onDone: () => void }) {
+     if (!file) return;
+     setBusy(true); setError(null); setJob(null);
+     const fd = new FormData(); fd.append("kind", kind); fd.append("file", file, file.name);
+-    if (!idem.current) idem.current = crypto.randomUUID(); // reused if the same submission is retried
++    if (!idem.current) idem.current = idempotencyKey(); // reused if the same submission is retried
+     try {
+       const res = await fetch("/api/admin/imports", { method: "POST", body: fd, credentials: "same-origin", headers: { "x-csrf-token": csrf, "idempotency-key": idem.current } });
+       const data = await res.json().catch(() => ({}));
+diff --git a/src/components/idempotency-key.ts b/src/components/idempotency-key.ts
+new file mode 100644
+index 0000000..f3d57d1
+--- /dev/null
++++ b/src/components/idempotency-key.ts
+@@ -0,0 +1,2 @@
++// crypto.randomUUID exists only on HTTPS and localhost; getRandomValues also works on plain HTTP.
++export const idempotencyKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+diff --git a/src/components/studio/ReviewPanel.tsx b/src/components/studio/ReviewPanel.tsx
+index 0ecf7f4..0b5a358 100644
+--- a/src/components/studio/ReviewPanel.tsx
++++ b/src/components/studio/ReviewPanel.tsx
+@@ -7,6 +7,7 @@ import { exportManifestPng } from "@/renderer/export";
+ import type { FitState } from "./state";
+ import { measurementErrors } from "./FitPanel";
+ import { createShare, serverQuote, submitInquiry, type StoredRef } from "./persistence";
++import { idempotencyKey } from "@/components/idempotency-key";
+ 
+ type Props = {
+   catalog: Catalog; template: CatalogTemplate; selection: Selection; fit: FitState;
+@@ -152,7 +153,7 @@ function InquiryForm({ template, fit, fitIncomplete, ensureSaved, blocked, onEdi
+       setBusy(true); setError(null);
+       try {
+         const ref = await ensureSaved();
+-        if (!idem.current) idem.current = crypto.randomUUID();
++        if (!idem.current) idem.current = idempotencyKey();
+         const measurements = fit.route === "measurements" ? {
+           unit: fit.unit,
+           values: Object.fromEntries(Object.entries(fit.values).filter(([, v]) => v.trim()).map(([k, v]) => [k, Number(v.replace(",", "."))])),
+diff --git a/src/domain/manifest.ts b/src/domain/manifest.ts
+index 13a8a70..59a8cad 100644
+--- a/src/domain/manifest.ts
++++ b/src/domain/manifest.ts
+@@ -92,7 +92,8 @@ export function resolveManifest(t: CatalogTemplate, sel: Selection, view: string
+       });
+     }
+   }
+-  layers.sort((a, b) => a.z - b.z || a.layerId.localeCompare(b.layerId));
++  // Stable sort: layers sharing a z keep slot-code order, never the order of their random ids.
++  layers.sort((a, b) => a.z - b.z);
+   const key = `${t.code}|${view}|` + layers.map((l) => `${l.asset.id}@${l.asset.version}:${l.transform.x},${l.transform.y},${l.transform.scaleX},${l.transform.scaleY},${l.transform.rotation}`).join(";");
+   return { templateCode: t.code, view, canvas: t.canvas, layers, missing, ambiguous, blocked, key };
+ }

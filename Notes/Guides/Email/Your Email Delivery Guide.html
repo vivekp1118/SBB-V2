@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Email Delivery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a personal teaching guide, calm and exact, conclusion first
+   IDEA a chain-of-custody form: every handoff signed, failure points marked on the route
+   PICTURE the life of one password-reset email with five failure points (A to E) you can click
+   COLOUR white / black, concrete #d8d8d4 planes, safety yellow only on failure markers and the key line; night #1a1a19
+   TYPE Hanken Grotesk 500 titles + Hanken Grotesk text, JetBrains Mono for code
+   LAYOUT finding as title, route full width with a detail panel; sections as bands; phone: route turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe6);--mute:light-dark(#55554f,#a9a8a2);--plane:light-dark(#d8d8d4,#2f2f2c);--plane2:light-dark(#f0f0ed,#232322);--line:light-dark(#111111,#ecebe6);--yel:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--plane2)}
+.dark{background:var(--ink);color:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:500;font-size:clamp(25px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance;max-width:30ch}
+h3{font-size:18px;font-weight:700;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;max-width:64ch}
+.sub{color:var(--mute);margin-bottom:18px}
+.dark .sub{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:72ch}
+li{margin-bottom:4px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--plane);display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);font-size:15px;white-space:nowrap}
+.nav a{color:var(--ink);text-decoration:none;flex:none}
+.nav a:hover{text-decoration:underline}
+@media(max-width:900px){.nav{position:static}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:1.5px solid var(--line);padding:16px 18px}
+.card h3{margin-top:0}
+.key{background:var(--yel);color:#111;padding:14px 18px;font-size:18px;font-weight:500;max-width:72ch;margin:6px 0 18px}
+.fig{position:relative;min-height:330px;margin-top:20px;background:var(--plane2)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;paint-order:stroke;stroke:var(--plane2);stroke-width:4px}
+.mk{cursor:pointer}
+.mk:focus{outline:none}
+.mk:focus-visible circle{stroke-width:4}
+.panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--line)}
+.panel div{padding:14px 18px 16px 0}
+.panel h4{font-size:14px;font-weight:700;margin:0 0 4px;color:var(--mute)}
+.panel p{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:700;font-size:14px;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 12px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--plane);padding:11px 12px 11px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;white-space:nowrap}
+.t-y{border:1.5px solid var(--line)}
+.t-p{background:var(--plane)}
+.t-n{background:var(--ink);color:var(--bg)}
+.t-f{background:var(--yel);color:#111}
+pre{background:var(--plane2);border:1px solid var(--plane);padding:14px 16px;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;margin:0}
+.alt pre{background:var(--bg)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.codebox{position:relative;margin:8px 0 16px}
+.cp{position:absolute;top:8px;right:8px;min-height:32px;padding:0 12px;font-size:13px}
+.dg{overflow-x:auto;margin:16px 0 10px;background:var(--plane2);padding:14px 0;--dgbg:var(--plane2)}
+.alt .dg{background:var(--bg);--dgbg:var(--bg)}
+.dg svg{display:block;margin:0 auto}
+.dg svg text{stroke:var(--dgbg)}
+.nd{cursor:pointer}
+.nd:focus{outline:none}.nd:focus-visible>rect,.nd:focus-visible>polygon{stroke-width:3.5}
+.cap{font-size:15px;font-weight:700;margin:22px 0 0}
+.cap span{font-weight:400;color:var(--mute)}
+.swipe{display:none;font-size:14px;color:var(--mute);margin:4px 0 0}
+@media(max-width:760px){.swipe{display:block}}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:14px 0 6px;counter-reset:st}
+.st{border:1.5px solid var(--line);padding:12px 14px;position:relative;background:var(--bg)}
+.st b{display:block}
+.st small{font-size:14px;color:var(--mute)}
+.st::after{content:"";position:absolute;right:-22px;top:50%;width:18px;height:2px;background:var(--line)}
+.st::before{content:"";position:absolute;right:-24px;top:calc(50% - 5px);border:6px solid transparent;border-left:8px solid var(--line);border-right:0}
+.st:last-child::after,.st:last-child::before{display:none}
+.st.hot{background:var(--yel);color:#111}.st.hot small{color:#333}
+@media(max-width:760px){.strip{grid-template-columns:minmax(0,1fr);gap:24px}.st::after{right:auto;left:30px;top:auto;bottom:-22px;width:2px;height:18px}.st::before{right:auto;left:25px;top:auto;bottom:-24px;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}}
+@media(prefers-reduced-motion:reduce){.tk{display:none}}
+.ascii{font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;white-space:pre}
+button{font:700 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.result{border-left:6px solid var(--yel);background:var(--plane2);padding:16px 20px;margin-top:8px}
+.result h3{margin-top:0}
+.calc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+input,select{font:16px "Hanken Grotesk",system-ui,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font-size:clamp(40px,6vw,64px);font-weight:500;letter-spacing:-.02em;line-height:1;margin:4px 0 6px;white-space:nowrap}
+.steps td:first-child{width:46%}
+.ladder{display:grid;gap:8px;max-width:760px}
+.rung{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:12px 14px;border:1.5px solid var(--line)}
+.rung b{display:block}
+.rung .lv{font-size:13px;font-weight:700;padding:2px 8px;white-space:nowrap}
+.fact{font-size:13px;font-weight:700;color:var(--mute)}
+.qa li{margin-bottom:12px}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+footer{font-size:14px;color:var(--mute)}
+footer a{color:var(--ink)}
+a{color:inherit}
+@media(max-width:860px){.grid2,.grid3,.calc{grid-template-columns:minmax(0,1fr)}.panel{grid-template-columns:minmax(0,1fr)}.panel div{padding:10px 0;border-bottom:1px solid var(--plane)}}
+@media(max-width:600px){.fig{min-height:600px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--plane)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;font-size:13px;color:var(--mute)}.ascii{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#tok{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+  <h1>Your real problem isn't "we need SES". It's that you can't see where your email fails.</h1>
+  <p class="lede">You run BullMQ queues, workers, and your own SMTP server that is often down. Today, a "completed" job only proves your own server took the mail. Until you know <em>which</em> of the five failure points below is hurting you, any fix, SES included, is a guess.</p>
+  <div class="fig" id="hero"><svg id="hs" role="img" aria-label="Route of one password reset email with five failure points"></svg></div>
+  <div class="panel" id="hp" aria-live="polite"></div>
+  <p class="sub" style="margin-top:10px">Click a yellow letter. Assumptions throughout: about 10k emails a week, region Mumbai (ap-south-1), Node with BullMQ and probably Nodemailer. Correct me if any are wrong.</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <a href="#foundation">1 Foundation</a><a href="#problem">2 The problem</a><a href="#diagnose">3 Diagnose</a><a href="#reliable">4 Reliability</a><a href="#ses">5 SES</a><a href="#events">6 Events and SNS</a><a href="#delivered">7 "Delivered"</a><a href="#arch">8 Architecture</a><a href="#cost">9 Cost</a><a href="#failures">10 Failure table</a><a href="#changed">11 What changed</a><a href="#test">12 Test yourself</a><a href="#next">Next steps</a>
+</nav>
+
+<!-- 1 FOUNDATION -->
+<section class="band" id="foundation">
+<div class="wrap">
+  <h2>1. Foundation: email is a chain of custody</h2>
+  <p class="sub">Everything else in this guide follows from this one idea.</p>
+  <div class="key">Each hop says "I accept responsibility" (an SMTP <code>250</code> reply) and passes the mail on. No hop sees the whole journey. You only learn what happened later, and only if a later hop reports back.</div>
+  <p class="cap">One password reset, step by step <span>· time runs downwards; dashed arrows are replies</span></p>
+  <div class="dg" id="seq1" role="img" aria-label="Sequence diagram of one password reset email"><svg></svg></div>
+  <div class="grid2">
+    <div>
+      <h3>The terms, in plain words</h3>
+      <ul>
+        <li><b>SMTP</b>: the conversation two mail servers have to hand over one message.</li>
+        <li><b>MTA</b> (mail transfer agent): a program that receives mail and passes it on. Postfix, Exim, your server, and SES are all MTAs.</li>
+        <li><b>MX record</b>: a DNS entry naming which server accepts mail for a domain. For gmail.com it points to Google's servers.</li>
+        <li><b>Queue</b>: an MTA's waiting room on disk. Mail sits here until the next hop accepts it.</li>
+        <li><b>4xx reply</b>: "not now, try later" (temporary). <b>5xx reply</b>: "no, never" (permanent).</li>
+        <li><b>Bounce</b>: a report that delivery failed. Hard bounce = permanent; soft bounce = temporary, still being retried.</li>
+        <li><b>DSN</b> (delivery status notification): the bounce email an MTA sends back to the return address.</li>
+      </ul>
+      <h3>The DNS records that prove who you are</h3>
+      <ul>
+        <li><b>SPF</b>: a TXT record listing which servers may send mail for your domain.</li>
+        <li><b>DKIM</b>: a signature added to each email. The receiver checks it with a public key published in your DNS.</li>
+        <li><b>DMARC</b>: a TXT record telling receivers what to do when SPF or DKIM fail, and requiring that the passing domain <em>matches</em> the From address (this is called alignment).</li>
+        <li><b>PTR</b> (reverse DNS): maps your server's IP address back to a hostname. Your hosting provider sets it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What the handoff actually looks like</h3>
+      <p>Your server talking to Gmail for one password reset (C is your server, S is Gmail):</p>
+      <pre aria-label="SMTP conversation">S: 220 mx.google.com ESMTP
+C: EHLO mail.yourdomain.com
+S: 250-mx.google.com at your service
+C: STARTTLS          (switch to encryption)
+C: MAIL FROM:&lt;bounces@yourdomain.com&gt;
+S: 250 OK
+C: RCPT TO:&lt;riya@gmail.com&gt;
+S: 250 OK            (or 550 5.1.1: no such user)
+C: DATA
+S: 354 Go ahead
+C: ...headers, body...
+C: .
+S: 250 2.0.0 OK      &lt;- custody passes to Gmail
+C: QUIT</pre>
+      <p style="margin-top:12px">The exact same conversation happens one hop earlier, between your <b>worker</b> and <b>your SMTP server</b>. That earlier <code>250 OK</code> is the moment your BullMQ job turns <b>completed</b>.</p>
+      <div class="card"><h3>So what does "completed" prove?</h3><p style="margin:0">Only that your own server took custody. Not that the mail left it, not that Gmail accepted it, not that it reached the inbox.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="band alt" id="problem">
+<div class="wrap">
+  <h2>2. The actual problem: "down" is five different failures</h2>
+  <p class="sub">You've been treating "my SMTP is down" as one thing. It is at least five things, and a fallback fixes only some of them.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Point</th><th>What fails</th><th>What you would see</th><th>Where you'd see it</th><th>Does an SES fallback fix it?</th></tr></thead><tbody id="ptab"></tbody></table></div>
+  <p style="margin-top:16px"><b>The key insight:</b> only failure <b>A</b> is visible to your worker as an error. Failures <b>B</b> and <b>C</b> happen <em>after</em> the job says completed, so a simple "if SMTP errors, use SES" rule would never trigger for them. Those are probably the cases where users say "I never got the email".</p>
+</div>
+</section>
+
+<!-- 3 DIAGNOSE -->
+<section class="band" id="diagnose">
+<div class="wrap">
+  <h2>3. Diagnose your own system</h2>
+  <p class="sub">Run these checks, ideally during or right after the next outage. Pick what you observe below to see the diagnosis and the fix.</p>
+
+  <div class="grid2">
+  <div>
+  <h3>Step 1: make the worker record <em>why</em> it failed</h3>
+  <p>If your worker logs only "failed", you're blind. With Nodemailer, the error carries the answer:</p>
+  <div class="codebox"><button class="cp" type="button">Copy</button><pre>worker.on('failed', (job, err) =&gt; {
+  logger.error({
+    jobId: job?.id,
+    code: err.code,                 // ECONNECTION, ETIMEDOUT, ESOCKET, EAUTH
+    responseCode: err.responseCode, // 421, 450, 451, 550 ...
+    response: err.response,         // the server's full text reply
+    command: err.command,           // which SMTP step failed
+  }, 'email send failed');
+});</pre></div>
+
+  <h3>Step 2: look inside your SMTP server</h3>
+  <p>Assuming Postfix (tell me if it's something else):</p>
+  <div class="codebox"><button class="cp" type="button">Copy</button><pre># Is it running, and why did it last stop?
+systemctl status postfix
+journalctl -u postfix --since "2 days ago" | tail -100
+
+# Did the machine run out of memory or disk?
+dmesg -T | grep -i -E "oom|killed process"
+df -h /var/spool/postfix
+
+# How many mails are stuck, and why?
+postqueue -p | tail -5           # queue summary
+grep "status=deferred" /var/log/mail.log | tail -20
+grep "status=bounced"  /var/log/mail.log | tail -20</pre></div>
+  </div>
+  <div>
+  <h3>Step 3: check your identity on the internet</h3>
+  <div class="codebox"><button class="cp" type="button">Copy</button><pre># Replace yourdomain.com and 203.0.113.10 with yours
+dig +short TXT yourdomain.com              # SPF: v=spf1 ...
+dig +short TXT _dmarc.yourdomain.com       # DMARC: v=DMARC1; p=...
+dig +short TXT selector._domainkey.yourdomain.com   # DKIM key
+dig +short -x 203.0.113.10                 # PTR of your server's IP
+dig +short mail.yourdomain.com             # must point back to that IP
+
+# Can your server even reach other mail servers on port 25?
+nc -vz -w 5 gmail-smtp-in.l.google.com 25</pre></div>
+  <h3>Step 4: ask the receivers</h3>
+  <ul>
+    <li><b>Gmail Postmaster Tools</b>: shows your domain's spam rate, authentication pass rate and delivery errors, once you verify your domain.</li>
+    <li><b>DMARC reports</b>: add <code>rua=mailto:...</code> to your DMARC record and receivers send you daily reports of who sent mail as your domain and whether it passed.</li>
+    <li><b>Blocklists</b>: check your server IP against Spamhaus and similar lists.</li>
+  </ul>
+  </div>
+  </div>
+
+  <h3>Step 5: follow the flowchart</h3>
+  <p class="cap">Start at the top during your next outage <span>· click any result box for details</span></p>
+  <p class="swipe">Swipe the diagram sideways to see all of it.</p>
+  <div class="dg" id="fl-tree" role="img" aria-label="Diagnosis flowchart"><svg></svg></div>
+  <h3>Or pick what you found</h3>
+  <div class="opts" id="dopts" role="group" aria-label="Observations"></div>
+  <div class="result" id="dres" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- 4 RELIABILITY -->
+<section class="band alt" id="reliable">
+<div class="wrap">
+  <h2>4. What "reliable" means, and what a fallback can't fix</h2>
+  <p class="sub">"Is SES more reliable?" can't be answered until you split reliability into three separate questions. Each one covers a different part of the route.</p>
+  <div class="dg" id="fl-rel" role="img" aria-label="Three kinds of reliability mapped onto the route"><svg></svg></div>
+  <div class="grid3">
+    <div class="card"><h3>Availability</h3><p>Is the sending endpoint up and accepting my mail right now?</p><p style="margin:0"><span class="tag t-y">SES helps a lot</span> A managed service with a dedicated team. Your server: you are the on-call.</p></div>
+    <div class="card"><h3>Deliverability</h3><p>Will receivers accept my mail and put it in the inbox?</p><p style="margin:0"><span class="tag t-p">SES helps partly</span> Its shared IPs have history, but your <b>domain</b> reputation and DNS records go with you to any provider.</p></div>
+    <div class="card"><h3>Visibility</h3><p>Do I find out what happened to each email?</p><p style="margin:0"><span class="tag t-y">SES helps a lot</span> Structured events per email. Your server: logs and bounce emails you must parse yourself.</p></div>
+  </div>
+  <h3>Can you match SES with your own server?</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Capability</th><th>Your own SMTP (Postfix)</th><th>Effort to match SES</th></tr></thead><tbody>
+    <tr><td>Takes custody, writes to disk before replying OK</td><td>Built in</td><td><span class="tag t-y">Easy</span></td></tr>
+    <tr><td>Looks up MX and delivers</td><td>Built in</td><td><span class="tag t-y">Easy</span></td></tr>
+    <tr><td>Retries temporary failures</td><td>Built in. Postfix default queue lifetime is 5 days, far too long for an OTP.</td><td><span class="tag t-y">Easy</span> (tune it)</td></tr>
+    <tr><td>DKIM signing, TLS</td><td>OpenDKIM add-on, TLS config</td><td><span class="tag t-p">Medium</span></td></tr>
+    <tr><td>Structured per-email events</td><td>Parse logs and DSN emails yourself</td><td><span class="tag t-p">Medium</span></td></tr>
+    <tr><td>Suppression list, bounce/complaint tracking</td><td>Build it</td><td><span class="tag t-p">Medium</span></td></tr>
+    <tr><td>IP reputation</td><td>Starts at zero; 10k a week is a thin history</td><td><span class="tag t-n">Hard</span></td></tr>
+    <tr><td>Staying up</td><td>Your problem today</td><td><span class="tag t-n">Hard</span></td></tr>
+  </tbody></table></div>
+  <h3>What Gmail demands of any sender</h3>
+  <ul>
+    <li>All senders: SPF or DKIM, and the From domain must align with one of them.</li>
+    <li>The sending IP must have a PTR record that matches. Without it, Gmail rate-limits you.</li>
+    <li>Mail must travel over TLS, or Gmail rate-limits it.</li>
+    <li>Over 5,000 messages a day to Gmail: SPF, DKIM <em>and</em> DMARC are all required.</li>
+  </ul>
+  <p class="fact">Fact, from Google's Email sender guidelines (linked in Sources).</p>
+</div>
+</section>
+
+<!-- 5 SES -->
+<section class="band" id="ses">
+<div class="wrap">
+  <h2>5. What SES is, from first principles</h2>
+  <p class="sub">SES is an MTA you rent. It does the same job as your server, plus reputation policing and event reporting, and minus the on-call.</p>
+  <p class="cap">One password reset through SES, when Gmail is busy <span>· note the retry, and the report that arrives later</span></p>
+  <div class="dg" id="seq2" role="img" aria-label="Sequence diagram of SES retrying and reporting"><svg></svg></div>
+  <div class="grid2">
+  <div>
+    <h3>What it does at its hop</h3>
+    <ul>
+      <li><b>Takes custody</b> and replies OK (or returns a message ID from the API).</li>
+      <li><b>Delivers</b> to the recipient's MX server.</li>
+      <li><b>Retries soft bounces</b> for an extended period, then stops and reports a bounce. It does not retry hard bounces, except DNS lookup failures.</li>
+      <li><b>Lets you cap the retry window.</b> Since October 2024 you can set a custom maximum delivery time, which matters for OTPs.</li>
+      <li><b>Polices reputation.</b> It keeps a global suppression list of addresses that recently hard-bounced for any SES customer, and can pause accounts that harm the shared IPs.</li>
+      <li><b>Reports events</b> per email: send, delivery, bounce, complaint, delivery delay, reject, open, click.</li>
+    </ul>
+    <h3>What it does not control</h3>
+    <ul>
+      <li>Whether Gmail accepts the mail.</li>
+      <li>Whether it lands in the inbox or in spam.</li>
+      <li>Your DNS records and your sending habits.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Before SES can send a single real email</h3>
+    <ol>
+      <li><b>Verify an identity.</b> Prove you own <code>yourdomain.com</code> by adding DNS records.</li>
+      <li><b>Easy DKIM.</b> SES gives you CNAME records. With them, SES signs mail as <em>your</em> domain, so DMARC passes through DKIM alignment.</li>
+      <li><b>Custom MAIL FROM</b> (optional but recommended): a subdomain such as <code>bounce.yourdomain.com</code> so SPF also aligns with your domain.</li>
+      <li><b>Leave the sandbox.</b> Every new account starts in it, separately in each region: only verified recipients, at most 200 messages per 24 hours, 1 per second. You request production access; AWS reviews it.</li>
+    </ol>
+    <div class="result"><h3>Why this matters for a fallback</h3><p style="margin:0">If you set this up on the day of an outage, you can't use SES that day. A fallback that hasn't completed steps 1 to 4 is not a fallback.</p></div>
+  </div>
+  </div>
+
+  <p class="cap">Setup path before SES can send real mail <span>· takes days, so start before you need it</span></p>
+  <div class="strip">
+    <div class="st"><b>1. Verify domain</b><small>DNS records prove you own yourdomain.com</small></div>
+    <div class="st"><b>2. Easy DKIM</b><small>3 CNAME records; SES signs as your domain</small></div>
+    <div class="st"><b>3. Custom MAIL FROM</b><small>bounce.yourdomain.com, so SPF aligns too</small></div>
+    <div class="st hot"><b>4. Leave the sandbox</b><small>request production access; AWS reviews it</small></div>
+  </div>
+  <p class="cap">Why Gmail trusts mail SES sends for you <span>· trust comes from your DNS, not from SES</span></p>
+  <div class="dg" id="fl-dns" role="img" aria-label="How Gmail checks SES mail against your DNS"><svg></svg></div>
+
+  <h3>Reputation limits SES enforces</h3>
+  <div class="scroll"><table><thead><tr><th>Metric</th><th class="n">Recommended</th><th class="n">Account review</th><th class="n">Possible pause</th></tr></thead><tbody>
+    <tr><td>Bounce rate (hard bounces only)</td><td class="n">under 5%</td><td class="n">5% or more</td><td class="n">10% or more</td></tr>
+    <tr><td>Complaint rate (marked as spam)</td><td class="n">under 0.1%</td><td class="n">not listed</td><td class="n">0.5% or more</td></tr>
+  </tbody></table></div>
+  <p class="fact">Fact, from AWS SES docs and AWS re:Post knowledge center. OTP and password-reset mail rarely gets complaints; bad addresses are your main bounce risk.</p>
+
+  <h3>Two ways your code can talk to SES</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th></th><th>HTTPS API (SDK)</th><th>SMTP interface</th></tr></thead><tbody>
+    <tr><td><b>Address</b></td><td>SES API endpoint via <code>@aws-sdk/client-sesv2</code></td><td><code>email-smtp.ap-south-1.amazonaws.com</code>, ports 587 or 465</td></tr>
+    <tr><td><b>Credentials</b></td><td>IAM role or access key with <code>ses:SendEmail</code></td><td>SMTP username and password generated from an IAM user (different from access keys)</td></tr>
+    <tr><td><b>What you get back</b></td><td>A <code>MessageId</code> to match later events</td><td>A <code>250</code> reply; the message ID appears in the reply text</td></tr>
+    <tr><td><b>Code change for you</b></td><td>A second send function</td><td>Almost none: a second Nodemailer transport</td></tr>
+    <tr><td><b>Is it "an AWS SMTP server"?</b></td><td colspan="1">No server of yours</td><td>An endpoint you connect to. You don't run, configure or own a server, and there's no mailbox.</td></tr>
+  </tbody></table></div>
+  <p><b>Recommendation:</b> use the API. It returns a clean message ID, works with IAM roles, and its errors (throttling, quota) are structured.</p>
+</div>
+</section>
+
+<!-- 6 EVENTS -->
+<section class="band alt" id="events">
+<div class="wrap">
+  <h2>6. Learning an email's fate: events, and where SNS fits</h2>
+  <p class="sub">SES learns what happened after your call returns. It needs a way to tell you later, somewhere else. That's the only reason SNS appears.</p>
+  <p class="cap">Two paths <span>· top row: the email itself; yellow dots: the news about it coming back</span></p>
+  <div class="dg" id="fl-ev" role="img" aria-label="SES event flow through SNS and SQS to your emails table"><svg></svg></div>
+  <div class="grid2">
+  <div>
+    <ul>
+      <li><b>SNS</b> (Simple Notification Service): a publish/subscribe service. Something publishes a message to a <em>topic</em>; every subscriber of that topic gets a copy.</li>
+      <li><b>Configuration set</b>: a named group of rules you attach when sending. It says which events to publish, and where.</li>
+      <li><b>Event destination</b>: where SES publishes events. SNS is one option, not a requirement.</li>
+    </ul>
+    <div class="scroll"><table class="stack"><thead><tr><th>Destination</th><th>Good for</th><th>Watch out</th></tr></thead><tbody>
+      <tr><td><b>SNS → SQS</b></td><td>Durable: events wait in a queue until your consumer reads them</td><td>One more service to monitor</td></tr>
+      <tr><td><b>SNS → HTTPS</b></td><td>Simple webhook into your app</td><td>If your endpoint is down for longer than SNS retries, events are lost. You must verify SNS signatures.</td></tr>
+      <tr><td><b>EventBridge</b></td><td>Routing rules, many targets</td><td>More concepts to learn</td></tr>
+      <tr><td><b>Firehose</b></td><td>Archive every event to S3 for analysis</td><td>Not real time</td></tr>
+      <tr><td><b>CloudWatch</b></td><td>Counters, graphs, alarms</td><td>Counts only; no per-email status</td></tr>
+    </tbody></table></div>
+    <p class="fact">Fact: these are the destinations in the SES API's EventDestination docs.</p>
+  </div>
+  <div>
+    <h3>Recommendation for you</h3>
+    <ul>
+      <li>SES → SNS → <b>SQS</b>, read by a small consumer (it could even push into a BullMQ queue).</li>
+      <li>Store SES's <code>MessageId</code> on your email row at send time, so each event finds its row.</li>
+      <li>Only <b>Bounce</b> and <b>Complaint</b> need action (suppress the address). <b>Delivery</b> and <b>DeliveryDelay</b> update status and feed monitoring.</li>
+    </ul>
+  </div>
+  </div>
+</div>
+</section>
+
+<!-- 7 DELIVERED -->
+<section class="band" id="delivered">
+<div class="wrap">
+  <h2>7. What "delivered" can prove</h2>
+  <p class="sub">Each step down this ladder is harder to know. Below the line, no sender can know for sure.</p>
+  <div class="ladder" id="ladder"></div>
+  <p style="margin-top:16px"><b>Practical answer to "was it truly delivered?":</b> for a password reset, the best proof is <em>the user used the link</em>. Track "reset link clicked" in your own app. It's the only signal that means the mail reached a human.</p>
+</div>
+</section>
+
+<!-- 8 ARCHITECTURE -->
+<section class="band alt" id="arch">
+<div class="wrap">
+  <h2>8. How it all fits your architecture</h2>
+  <p class="sub">Two designs. Which one is right depends on what step 3 finds.</p>
+  <div class="grid2">
+    <div class="card"><h3>Option A: SES primary, your SMTP as fallback</h3><p>Choose this if your diagnosis shows the outages come from running the server itself (crashes, memory, disk, one host), or from reputation, PTR or port 25 problems.</p><p style="margin:0"><b>Why:</b> the hard parts (uptime, reputation, events) become AWS's job. Your server only matters during a rare SES outage.</p></div>
+    <div class="card"><h3>Option B: your SMTP primary, SES as fallback</h3><p>Choose this if your server is fixable and you want to keep it, or if you must keep mail on your own infrastructure.</p><p style="margin:0"><b>Cost:</b> you run two senders, a switch, and monitoring for both. SES must stay set up and tested even though it's rarely used.</p></div>
+  </div>
+  <p style="margin-top:14px"><b>My recommendation</b> (an opinion, not a fact): at 10k emails a week with frequent outages, Option A is usually the better trade, unless step 3 shows a cheap fix for your server.</p>
+
+  <h3>The final architecture</h3>
+<p class="swipe">Swipe the diagram sideways to see all of it.</p>
+<div class="dg" id="fl-arch" role="img" aria-label="Final architecture diagram"><svg></svg></div>
+
+  <h3>Rules the worker needs</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>What happened</th><th>Meaning</th><th>What to do</th></tr></thead><tbody>
+    <tr><td><code>ECONNECTION</code>, <code>ETIMEDOUT</code> before the message was sent</td><td>The sender is unreachable</td><td>Retry with backoff; count it towards opening the circuit (switching to the fallback)</td></tr>
+    <tr><td>Timeout <em>after</em> <code>DATA</code> was sent</td><td>Unknown: it may have been accepted</td><td>Retrying may send a duplicate. Acceptable for a reset if the email carries the same code each time.</td></tr>
+    <tr><td><code>421</code> or <code>4xx</code> from the sender</td><td>Temporary</td><td>Retry with backoff; switch sender if it persists</td></tr>
+    <tr><td><code>5xx</code> on <code>RCPT TO</code> (for example <code>550 5.1.1</code>)</td><td>Bad address, permanent</td><td>Mark as failed, suppress the address, <b>do not</b> retry or switch sender</td></tr>
+    <tr><td><code>EAUTH</code>, or other 5xx at login or MAIL FROM</td><td>Your configuration is wrong</td><td>Alert a human; switching senders hides the bug</td></tr>
+    <tr><td>SES throttling or quota error</td><td>You're over your sending limit</td><td>Back off; request a quota increase</td></tr>
+    <tr><td>OTP already expired when the job runs</td><td>Sending it now only confuses the user</td><td>Drop the job (BullMQ <code>UnrecoverableError</code>)</td></tr>
+  </tbody></table></div>
+
+  <h3>Worker sketch</h3>
+  <p>A sketch to show the shape, not drop-in code. It assumes Nodemailer, a database table for emails, and the circuit state stored in Redis so all workers share it.</p>
+  <div class="codebox"><button class="cp" type="button">Copy</button><pre>import { Worker, UnrecoverableError } from 'bullmq';
+
+const TRANSPORT = new Set(['ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'ECONNREFUSED']);
+
+function classify(err) {
+  if (err.name === 'ThrottlingException') return 'throttled';        // SES API
+  if (TRANSPORT.has(err.code)) return 'unreachable';
+  const c = err.responseCode;
+  if (c &gt;= 400 &amp;&amp; c &lt; 500) return 'temporary';
+  if (c &gt;= 500 &amp;&amp; /RCPT/i.test(err.command ?? '')) return 'bad-recipient';
+  if (c &gt;= 500 || err.code === 'EAUTH') return 'misconfigured';
+  return 'unknown';
+}
+
+new Worker('email', async (job) =&gt; {
+  const email = await db.emails.get(job.data.emailId);
+  if (email.status !== 'queued') return;                 // idempotent: already handed off
+  if (Date.now() &gt; email.expiresAt)
+    throw new UnrecoverableError('expired: never send a stale reset');
+
+  const sender = (await circuit.isOpen()) ? fallback : primary;
+  try {
+    const providerId = await sender.send(email);          // SES MessageId or SMTP queue id
+    await db.emails.update(email.id, { status: 'accepted', provider: sender.name, providerId });
+    await circuit.recordSuccess(sender.name);
+  } catch (err) {
+    const kind = classify(err);
+    await db.emails.update(email.id, { lastError: `${kind}: ${err.response ?? err.message}` });
+    if (kind === 'bad-recipient') {
+      await db.emails.update(email.id, { status: 'failed' });
+      await suppression.add(email.to);
+      throw new UnrecoverableError(err.message);
+    }
+    if (kind === 'misconfigured') alertHuman(err);       // don't silently fail over
+    if (kind === 'unreachable' || kind === 'temporary') await circuit.recordFailure(sender.name);
+    throw err;                                            // BullMQ retries with backoff
+  }
+}, { connection, concurrency: 10 });
+
+// enqueue with: queue.add('send', { emailId }, { jobId: emailId, attempts: 6,
+//   backoff: { type: 'exponential', delay: 2000 } })</pre></div>
+
+  <h3>Switching over and back</h3>
+  <p class="cap">The circuit breaker <span>· a three-state switch shared by all workers (kept in Redis)</span></p>
+  <div class="dg" id="fl-cb" role="img" aria-label="Circuit breaker states"><svg></svg></div>
+  <ul>
+    <li><b>Open the circuit</b> (switch to the fallback) after, say, 5 "unreachable" or "temporary" failures within 60 seconds.</li>
+    <li><b>Half-open</b> after a cool-down: let one job try the primary. If it succeeds, close the circuit and switch back; if not, wait again.</li>
+    <li><b>Never switch on</b> a bad recipient or a misconfiguration. Those failures would follow you to any sender.</li>
+    <li><b>Test the fallback regularly</b>, for example by sending 1% of traffic through it, so it's known to work before you need it.</li>
+  </ul>
+</div>
+</section>
+
+<!-- 9 COST -->
+<section class="band" id="cost">
+<div class="wrap">
+  <h2>9. What it will cost</h2>
+  <p class="sub">Prices checked on AWS pricing pages in November 2026. Change the inputs to see the calculation step by step.</p>
+  <div class="calc">
+    <div>
+      <div class="field"><label for="c-week">Emails per week</label><input id="c-week" type="number" min="0" step="500" value="10000"></div>
+      <div class="field"><label for="c-share">Share sent through SES (%)</label><input id="c-share" type="number" min="0" max="100" step="5" value="100"></div>
+      <div class="field"><label for="c-plan">SES pricing</label><select id="c-plan"><option value="0.10">À la carte: $0.10 per 1,000</option><option value="0.16">Essentials plan: $0.16 per 1,000</option></select></div>
+      <div class="field"><label for="c-kb">Average email size (KB)</label><input id="c-kb" type="number" min="1" step="1" value="32"></div>
+      <div class="field"><label for="c-ev">Events per email (send, delivery, ...)</label><input id="c-ev" type="number" min="0" step="1" value="3"></div>
+    </div>
+    <div>
+      <p style="margin:0" class="fact">Estimated monthly cost</p>
+      <div class="big" id="c-total">$0.00</div>
+      <div class="scroll"><table class="steps"><tbody id="c-steps"></tbody></table></div>
+    </div>
+  </div>
+  <h3>What the numbers rest on</h3>
+  <ul>
+    <li><b>Fact:</b> à la carte outbound is $0.10 per 1,000 emails, counted per recipient. Attachment data costs $0.12 per GB.</li>
+    <li><b>Fact:</b> new accounts, and accounts with no SES activity since June 2025, start on the <b>Essentials</b> plan ($0.16 per 1,000) from July 21, 2026. Accounts defaulted to Essentials can move to à la carte straight away. Pro ($105/month) and Enterprise ($500/month) add features you don't need.</li>
+    <li><b>Fact:</b> new AWS customers get up to $200 in credits usable on SES, within 12 months of creating the account.</li>
+    <li><b>Fact:</b> SNS gives 1 million publishes and 100,000 HTTP deliveries free each month. Deliveries to SQS have no delivery charge, but SQS's own request pricing applies (1 million requests a month are free).</li>
+    <li><b>Assumption:</b> the $0.12 per GB is applied to the whole message size here, as an upper bound. AWS labels it "attachment data".</li>
+    <li><b>Not included:</b> CloudWatch custom metrics, S3 storage, or data transfer if you send from EC2.</li>
+  </ul>
+</div>
+</section>
+
+<!-- 10 FAILURE TABLE -->
+<section class="band alt" id="failures">
+<div class="wrap">
+  <h2>10. Failure cases: how to detect each, and how to respond</h2>
+  <p class="sub">This includes the fallback itself and the event pipeline failing.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Failure</th><th>How you detect it</th><th>How you respond</th></tr></thead><tbody id="ftab"></tbody></table></div>
+</div>
+</section>
+
+<!-- 11 CHANGED -->
+<section class="band dark" id="changed">
+<div class="wrap">
+  <h2>11. How your understanding changed</h2>
+  <p class="sub">From your first questions to now.</p>
+  <div class="scroll"><table class="stack" style="color:inherit"><thead><tr><th style="color:inherit">At the start</th><th style="color:inherit">Now</th></tr></thead><tbody id="ctab"></tbody></table></div>
+</div>
+</section>
+
+<!-- 12 TEST -->
+<section class="band" id="test">
+<div class="wrap">
+  <h2>12. Five questions you should now answer on your own</h2>
+  <p class="sub">Try each before opening the hint.</p>
+  <ol class="qa" id="qa"></ol>
+</div>
+</section>
+
+<!-- NEXT -->
+<section class="band alt" id="next">
+<div class="wrap">
+  <h2>Next steps, in order</h2>
+  <div class="grid2">
+  <ol>
+    <li><b>Instrument the worker</b> (section 3, step 1). Deploy it before the next outage.</li>
+    <li><b>Look at queue and logs</b> during that outage, and decide which of A to E you actually have.</li>
+    <li><b>Audit DNS</b>: SPF, DKIM, DMARC with a <code>rua</code> report address, PTR. Verify your domain in Gmail Postmaster Tools.</li>
+    <li><b>Start the SES setup now, in parallel</b>: domain identity, Easy DKIM, custom MAIL FROM, production access. It takes days, and you want it ready either way.</li>
+  </ol>
+  <ol start="5">
+    <li><b>Add the emails table</b>, one row per email, with status and provider ID. Enqueue with <code>jobId = emailId</code>.</li>
+    <li><b>Choose Option A or B</b> based on what step 2 found.</li>
+    <li><b>Wire SES events</b>: configuration set → SNS → SQS → consumer.</li>
+    <li><b>Set alarms</b>: queue depth, failovers, bounce rate, accepted-without-event, reset links clicked.</li>
+  </ol>
+  </div>
+  <p>When you've run step 2, bring the error codes and log lines back to the chat and we'll read them together.</p>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+  <h3 style="margin-top:0;color:var(--ink)">Sources</h3>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/ses/latest/DeveloperGuide/send-email-concepts-deliverability.html">Amazon SES: Understanding email deliverability</a></li>
+    <li><a href="https://docs.aws.amazon.com/ses/latest/DeveloperGuide/send-email-concepts.html">Amazon SES: Email sending concepts (soft and hard bounces)</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2024/10/amazon-ses-configurability-maximum-delivery-time-emails">Amazon SES: custom maximum delivery time (Oct 2024)</a></li>
+    <li><a href="https://docs.aws.amazon.com/console/ses/sandbox">Amazon SES: Request production access (sandbox limits)</a></li>
+    <li><a href="https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_EventDestination.html">Amazon SES API v2: EventDestination</a></li>
+    <li><a href="https://docs.aws.amazon.com/ses/latest/dg/reputationdashboardmessages.html">Amazon SES: Reputation metrics messages</a> and <a href="https://www.repost.aws/knowledge-center/ses-resolve-account-review-pause">re:Post: account review and pause</a></li>
+    <li><a href="https://aws.amazon.com/ses/pricing/">Amazon SES pricing</a> and <a href="https://aws.amazon.com/sns/faqs/">Amazon SNS FAQs (pricing)</a></li>
+    <li><a href="https://support.google.com/mail/answer/81126">Google: Email sender guidelines</a> and <a href="https://support.google.com/mail/answer/14229414">Email sender guidelines FAQ</a></li>
+  </ul>
+  <p>Not verified: how long SES retries a soft bounce by default. The docs say "an extended period"; a forum answer says 12 hours. Set your own maximum delivery time instead of relying on the default.</p>
+</div>
+</footer>
+
+<script>
+{
+let redrawTree=null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- hero: route + failure points ---------- */
+const nodes=[{t:'BullMQ queue',s:'job created'},{t:'Worker',s:'your code'},{t:'Your SMTP',s:'job = completed'},{t:'Gmail server',s:'receiver'},{t:'Inbox or spam',s:'?'}];
+// failure markers: at node index (n) or between nodes (seg)
+const F=[
+ {k:'A',seg:1,name:'Worker can\'t reach your SMTP',see:'Errors like ECONNREFUSED or ETIMEDOUT in the worker. Jobs fail and retry.',where:'Worker logs, BullMQ failed jobs',fix:'Yes. This is the one case a fallback cleanly fixes.',ses:'y'},
+ {k:'B',n:2,name:'Your SMTP accepts, then mail gets stuck',see:'Jobs show completed, but mail sits in the server\'s queue. The process crashed, the disk is full, or it can\'t open outbound connections.',where:'postqueue -p, mail.log, server health',fix:'Not automatically. The worker never sees an error, so it never switches.',ses:'p'},
+ {k:'C',seg:2,name:'Receivers defer or reject your server',see:'mail.log shows status=deferred with 421 or 4.7.x codes, or bounces. Missing PTR, no TLS, failing SPF or DKIM, poor reputation, or port 25 blocked by your host.',where:'mail.log, bounce emails, Postmaster Tools',fix:'Partly. SES has its own IPs, but your domain\'s DNS must be right for SES too.',ses:'p'},
+ {k:'D',n:4,name:'Accepted, but placed in spam',see:'No error anywhere. Users say "I never got it", or find it in spam.',where:'User reports, Postmaster Tools spam rate, DMARC reports',fix:'Rarely. Spam placement mostly follows your domain, content and authentication.',ses:'n'},
+ {k:'E',n:0,name:'The job itself goes wrong',see:'Duplicate emails, jobs lost when Redis restarts, or a reset email delivered after the code expired.',where:'BullMQ metrics, your emails table',fix:'No. This is your application\'s logic, whichever sender you use.',ses:'n'}
+];
+const fixTag={y:'<span class="tag t-y">Yes</span>',p:'<span class="tag t-p">Partly</span>',n:'<span class="tag t-n">No</span>'};
+let sel=0;
+const hs=document.getElementById('hs'),hp=document.getElementById('hp');
+const showHero=()=>{const f=F[sel];hp.innerHTML=`<div><h4>${esc(f.k)}. ${esc(f.name)}</h4><p>${esc(f.see)}</p></div><div><h4>Where you'd see it</h4><p>${esc(f.where)}</p></div><div><h4>Does an SES fallback fix it?</h4><p>${esc(f.fix)}</p></div>`};
+const drawHero=()=>{
+ const W=hs.clientWidth,H=hs.clientHeight;if(!W||!H)return;
+ const vert=W<560,n=nodes.length;
+ const nw=vert?Math.min(W-150,230):Math.min(160,(W-60)/n-28),nh=vert?58:64;
+ const P=nodes.map((_,i)=>vert?{x:W/2-30,y:46+i*((H-96)/(n-1))}:{x:30+nw/2+i*((W-60-nw)/(n-1)),y:H/2+14});
+ let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>`;
+ if(vert){const y0=(P[2].y+P[3].y)/2;o+=`<rect x="0" y="${y0}" width="${W}" height="${H-y0}" fill="var(--plane)"/><text x="8" y="${y0+18}" font-size="14" font-weight="700" fill="var(--ink)" style="stroke:var(--plane)">Invisible to your app</text>`}
+ else{const x0=(P[2].x+P[3].x)/2-nw*0.1;o+=`<rect x="${x0}" y="0" width="${W-x0}" height="${H}" fill="var(--plane)"/><text x="${x0+12}" y="26" font-size="14" font-weight="700" fill="var(--ink)" style="stroke:var(--plane)">${W<760?'Invisible to your app':'After "completed": your app can\'t see here'}</text>`}
+ let path='';
+ for(let i=0;i<n-1;i++){const a=P[i],b=P[i+1];
+  const x1=vert?a.x:a.x+nw/2,y1=vert?a.y+nh/2:a.y,x2=vert?b.x:b.x-nw/2-2,y2=vert?b.y-nh/2-2:b.y;
+  path+=(i?'L':'M')+x1+' '+y1+' L'+x2+' '+y2+' ';
+  o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="2" ${i==3?'stroke-dasharray="5 5"':''} marker-end="url(#ah)"/>`;
+  if(!vert&&W>=760)o+=`<text x="${(x1+x2)/2}" y="${a.y+nh/2+30}" font-size="14" text-anchor="middle" fill="var(--mute)">${['enqueue','250 OK','250 / 4xx / 5xx','filtering'][i]}</text>`;
+ }
+ nodes.forEach((d,i)=>{const p=P[i];
+  o+=`<rect x="${p.x-nw/2}" y="${p.y-nh/2}" width="${nw}" height="${nh}" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="${p.x}" y="${p.y-3}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" style="stroke:none">${esc(d.t)}</text>
+  <text x="${p.x}" y="${p.y+17}" text-anchor="middle" font-size="14" fill="var(--mute)" style="stroke:none">${esc(d.s)}</text>`});
+ F.forEach((f,i)=>{let x,y;
+  if(f.seg!=null){const a=P[f.seg],b=P[f.seg+1];
+   if(vert){x=a.x+nw/2+30;y=(a.y+b.y)/2}else{x=(a.x+b.x)/2;y=a.y-nh/2-30}}
+  else{const p=P[f.n];if(vert){x=p.x+nw/2+30;y=p.y}else{x=p.x+nw/2-6;y=p.y-nh/2-6}}
+  const on=i==sel;
+  o+=`<g class="mk" tabindex="0" role="button" aria-label="Failure ${f.k}: ${esc(f.name)}" aria-pressed="${on}" data-i="${i}"><circle cx="${x}" cy="${y}" r="${on?19:16}" fill="var(--yel)" stroke="#111" stroke-width="${on?3:1.5}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#111" style="stroke:none">${f.k}</text></g>`});
+ hs.innerHTML=o;
+ hs.querySelectorAll('.mk').forEach(g=>{const pick=()=>{sel=+g.dataset.i;showHero();drawHero();hs.querySelector(`[data-i="${sel}"]`)?.focus()};g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
+};
+const roHero=new ResizeObserver(drawHero);roHero.observe(hs);showHero();
+document.getElementById('ptab').innerHTML=F.map(f=>`<tr><td><span class="tag t-f">${f.k}</span></td><td><b>${esc(f.name)}</b></td><td>${esc(f.see)}</td><td>${esc(f.where)}</td><td>${fixTag[f.ses]} ${esc(f.fix)}</td></tr>`).join('');
+
+/* ---------- diagnosis ---------- */
+const D=[
+ {b:'Worker logs ECONNREFUSED / ETIMEDOUT',h:'Failure A: your SMTP server is unreachable',t:['The process is down, the host is down, or the network between worker and server is broken.','Check systemctl status, journalctl, dmesg for OOM kills, and df for a full disk.','Fix the root cause. An SES fallback cleanly covers this case while you do.']},
+ {b:'Jobs "completed" but the mail queue keeps growing',h:'Failure B or C: mail is stuck after your server took it',t:['Read the reason on each deferred line in mail.log. That text says which one.','"Connection timed out" to remote servers on port 25 points to an outbound block (next button).','421 or 4.7.x replies from Gmail point to failure C (two buttons on).']},
+ {b:'"Connection timed out" to remote servers on port 25',h:'Your host blocks outbound port 25',t:['Many cloud providers block or throttle port 25 by default.','Your server physically can\'t deliver to anyone. This is structural, not an outage.','Fix: ask your host to lift the block, or send through a relay. In practice: make SES the primary (Option A).']},
+ {b:'Gmail replies 421 / 4.7.x (deferred)',h:'Failure C: Gmail is rate-limiting your server',t:['The text after the code names the reason: missing PTR, no TLS, SPF or DKIM failing, or low reputation.','Fix the named record first. Then check Postmaster Tools.','SES helps with IP reputation, but only if SPF/DKIM/DMARC are set up for SES too.']},
+ {b:'status=bounced with 550 5.1.1',h:'Bad address: normal, not an outage',t:['The mailbox doesn\'t exist. No sender can deliver it.','Mark the email failed and suppress the address.','Never fail over on this. It would raise your bounce rate on SES too.']},
+ {b:'status=sent, but the user says "never got it"',h:'Failure D: accepted, then filtered',t:['"sent" in Postfix means Gmail replied 250. Custody passed.','Ask the user to check spam. Check DMARC reports and Postmaster Tools spam rate.','Fix authentication and alignment first; changing provider rarely fixes spam placement.']},
+ {b:'I have no logs at all',h:'Start with step 1',t:['You can\'t choose a fix without knowing the failure.','Deploy the worker error logging and the mail.log checks today.','Meanwhile, start SES setup in parallel. It takes days either way.']}
+];
+const dopts=document.getElementById('dopts'),dres=document.getElementById('dres');
+let dsel=6;
+const showD=()=>{dopts.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==dsel));const d=D[dsel];dres.innerHTML=`<h3>${esc(d.h)}</h3><ul style="margin:0">${d.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;if(redrawTree)redrawTree()};
+dopts.innerHTML=D.map((d,i)=>`<button type="button" data-i="${i}">${esc(d.b)}</button>`).join('');
+dopts.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dsel=+b.dataset.i;showD()});
+showD();
+
+/* ---------- delivered ladder ---------- */
+const L=[
+ ['Job completed','Your server (or SES) accepted custody. You know this instantly.','t-y','You know'],
+ ['Delivered','The recipient\'s server replied 250. SES reports it as a Delivery event; Postfix logs status=sent.','t-y','You can know'],
+ ['Bounced / delayed','Rejected, or still being retried. Bounce and DeliveryDelay events, or DSN emails.','t-y','You can know'],
+ ['Complained','The user pressed "Report spam". Only some providers send this back.','t-p','Sometimes'],
+ ['—','Below this line, no sender can see what happens','sep','—'],
+ ['Inbox or spam','Decided by the receiver\'s filters. No signal ever comes back to a sender.','t-n','Never'],
+ ['Opened','Tracking pixels are blocked by some clients and pre-fetched by others (Apple Mail Privacy Protection).','t-n','Unreliable'],
+ ['Reset link clicked','Your own app sees it. The only proof a human got the email.','t-f','You know']
+];
+document.getElementById('ladder').innerHTML=L.map(r=>r[2]==='sep'?`<div style="border-top:3px dashed var(--line);padding:6px 0 0;font-weight:700">${esc(r[1])}</div>`:`<div class="rung"><span class="lv tag ${r[2]}">${esc(r[3])}</span><div><b>${esc(r[0])}</b>${esc(r[1])}</div></div>`).join('');
+
+/* ---------- cost ---------- */
+const $=id=>document.getElementById(id);
+const money=v=>'$'+v.toFixed(2);
+const num=v=>Math.round(v).toLocaleString('en-US');
+const calc=()=>{
+ const wk=Math.max(0,+$('c-week').value||0),share=Math.min(100,Math.max(0,+$('c-share').value||0))/100,rate=+$('c-plan').value,kb=Math.max(0,+$('c-kb').value||0),ev=Math.max(0,+$('c-ev').value||0);
+ const month=wk*52/12,ses=month*share,send=ses/1000*rate,gb=ses*kb/1048576,data=gb*0.12,events=ses*ev;
+ const snsPub=Math.max(0,events-1e6)/1e6*0.5,snsHttp=Math.max(0,events-1e5)/1e5*0.06;
+ const total=send+data+snsPub;
+ $('c-total').textContent=money(total);
+ const rows=[
+  [`Emails per month: ${num(wk)} × 52 ÷ 12`,num(month)],
+  [`Through SES: ${num(month)} × ${Math.round(share*100)}%`,num(ses)],
+  [`Sending: ${num(ses)} ÷ 1,000 × $${rate.toFixed(2)}`,money(send)],
+  [`Data: ${num(ses)} × ${kb} KB = ${gb.toFixed(2)} GB × $0.12`,money(data)],
+  [`SNS publishes: ${num(events)} events (1M free)`,money(snsPub)],
+  [`SNS → SQS deliveries: no delivery charge`,money(0)],
+  [`If you used SNS → HTTPS instead: ${num(events)} (100k free)`,'+'+money(snsHttp)],
+  ['Total per month (SQS route)',money(total)]
+ ];
+ $('c-steps').innerHTML=rows.map((r,i)=>`<tr${i==rows.length-1?' style="font-weight:700"':''}><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('');
+};
+['c-week','c-share','c-plan','c-kb','c-ev'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+calc();
+
+/* ---------- failure table ---------- */
+const FT=[
+ ['Worker can\'t reach your SMTP (A)','ECONNREFUSED / ETIMEDOUT in worker logs; health probe fails','Retry with backoff; open the circuit and send through the fallback; alert'],
+ ['Your SMTP queue grows (B)','Queue-depth metric; age of oldest queued message','Alert. The worker can\'t see this, so only monitoring catches it. Fix the server; route new mail to SES'],
+ ['Receivers defer your server (C)','421 / 4.7.x in mail.log; Postmaster Tools delivery errors','Fix PTR, TLS, SPF, DKIM; route Gmail-bound mail through SES while reputation recovers'],
+ ['Bad address','550 5.1.1; SES Bounce event (Permanent)','Mark failed, suppress the address. Never retry, never fail over'],
+ ['Authentication failing','DMARC reports; Authentication-Results header on a test email','Fix DNS records; send a test to a Gmail account and read "Show original"'],
+ ['Mail lands in spam (D)','User reports; Postmaster Tools spam rate; seed tests','Check alignment, content, and links; can\'t be fixed by switching provider'],
+ ['SES throttling or quota hit','ThrottlingException / quota error from the API','Back off and retry; request a quota increase; spread sends'],
+ ['SES account under review or paused','Reputation metrics page; CloudWatch alarm on bounce or complaint rate','Fail over to your SMTP; clean your address list; request a review'],
+ ['SES unreachable (regional outage)','API timeouts and 5xx errors','Open the circuit; send through your SMTP. This is why a fallback is worth keeping'],
+ ['Event pipeline down','SQS queue age growing; emails "accepted" with no event after 30 minutes','SQS holds events while your consumer is down; fix the consumer and it catches up. Alert on stale "accepted" rows'],
+ ['SNS → HTTPS endpoint down','SNS delivery-failure metrics','Events can be lost after SNS stops retrying. Prefer SQS; if using HTTPS, add a dead-letter queue'],
+ ['Duplicate sends','Two provider IDs for one email ID','jobId = emailId; skip if status isn\'t "queued"; same code in every copy so duplicates are harmless'],
+ ['Reset arrives after the code expired','Delivery timestamp later than expiry','Check expiry before sending; set SES maximum delivery time; shorten Postfix maximal_queue_lifetime'],
+ ['Redis / BullMQ down','Enqueue errors in the API','Return an error the user can retry, or write the email row first and re-enqueue queued rows on recovery']
+];
+document.getElementById('ftab').innerHTML=FT.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* ---------- understanding changed ---------- */
+const C=[
+ ['A completed job means the email was sent.','A completed job means my own server took custody. Everything after that is invisible unless something reports back.'],
+ ['My SMTP is "down".','"Down" is five different failures (A to E). Only one shows up as a worker error.'],
+ ['SES is more reliable.','SES is more available and more visible. Deliverability still depends on my domain and DNS.'],
+ ['SES is a drop-in fallback.','SES needs identity, DKIM, MAIL FROM and production access first. A fallback that isn\'t set up and tested isn\'t a fallback.'],
+ ['Integrating SES gives me an AWS SMTP server.','I get an SMTP endpoint and an API. No server to run, no mailbox.'],
+ ['SNS is part of SES.','SNS is one optional way to receive SES events. SNS → SQS is the durable choice.'],
+ ['I can check if an email truly reached the inbox.','No sender can see the inbox. "Delivered" means the receiver\'s server accepted it. "Link clicked" is the real proof.'],
+ ['Cost is the main question.','At my volume it\'s a few dollars a month. Engineering time and diagnosis are the real costs.']
+];
+document.getElementById('ctab').innerHTML=C.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td></tr>`).join('');
+
+/* ---------- questions ---------- */
+const Q=[
+ ["A user's reset job is \"completed\" but they say they never got the email. List every place the email could be, and say which of them you can check.",'Your SMTP queue (check it), deferred or bounced by Gmail (your logs or SES events), accepted then spam-foldered (no sender can see it; ask the user), or delivered to a typo address (check the row).'],
+ ['Your worker gets ETIMEDOUT from your SMTP. Do you fail over immediately? What changes if the timeout happened after DATA was sent?','One timeout is a retry; a pattern opens the circuit. After DATA, the server may already hold the mail, so a retry can duplicate it. That\'s why the same code goes into every copy.'],
+ ['You switch to SES and DMARC starts failing for your domain. Why, and which DNS records fix it?','SES signs with an amazonses.com domain and uses its own MAIL FROM unless you set up Easy DKIM for your domain (CNAME records) and, ideally, a custom MAIL FROM subdomain.'],
+ ['SES sends you a Delivery event, but the email is in spam. Which part was reliable, and which part failed?','Availability and the handoff worked: Gmail accepted it. Deliverability to the inbox failed. That\'s about domain reputation, authentication and content, not the sender\'s uptime.'],
+ ['Your SNS → HTTPS webhook was down for an hour. What did you lose, and how would you design it to lose nothing?','Events SNS stopped retrying are gone, so some emails sit as "accepted" forever. Use SNS → SQS so events wait for you, and alert on accepted rows with no event.']
+];
+document.getElementById('qa').innerHTML=Q.map(q=>`<li><b>${esc(q[0])}</b><details><summary>Hint</summary><p>${esc(q[1])}</p></details></li>`).join('');
+
+
+/* ---------- diagram engine ---------- */
+const FILL={box:'var(--bg)',dark:'var(--ink)',yel:'var(--yel)',plane:'var(--plane)',dia:'var(--bg)'};
+const tcol=k=>k==='dark'?'var(--bg)':k==='yel'?'#111':'var(--ink)';
+const scol=k=>k==='dark'?'color-mix(in srgb,var(--bg) 72%,var(--ink))':k==='yel'?'#333':'var(--mute)';
+const B=(p)=>{const [x,y,w=150,h=56]=p;return{x,y,w,h,l:x-w/2,r:x+w/2,t:y-h/2,b:y+h/2}};
+const tl=(x,y,lines,size,weight,fill,anchor='middle',lh=18)=>lines.map((s,i)=>`<text x="${x}" y="${y+i*lh}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" style="stroke:none">${esc(s)}</text>`).join('');
+function nodeSvg(id,n,b,click){
+ const k=n.k||'box';let s='';
+ if(k==='dia')s+=`<polygon points="${b.x},${b.t} ${b.r},${b.y} ${b.x},${b.b} ${b.l},${b.y}" fill="${FILL.dia}" stroke="var(--line)" stroke-width="1.5"/>`;
+ else s+=`<rect x="${b.l}" y="${b.t}" width="${b.w}" height="${b.h}" fill="${FILL[k]}" stroke="${k==='plane'?'var(--mute)':'var(--line)'}" stroke-width="1.5"/>`;
+ const T=n.t.split('\n'),S=n.s?n.s.split('\n'):[];
+ const tot=T.length*18+S.length*16,y0=b.y-tot/2+13;
+ s+=tl(b.x,y0,T,15,700,tcol(k))+tl(b.x,y0+T.length*18,S,13,400,scol(k),'middle',16);
+ return click?`<g class="nd" tabindex="0" role="button" data-n="${id}" aria-label="${esc(n.t.replace(/\n/g,' '))}">${s}</g>`:s;
+}
+function route(a,b,e){
+ const r=e.r||'h',o=e.o||0,g=e.g||34;
+ if(r==='h'){const d=b.x>=a.x?1:-1,x1=d>0?a.r:a.l,x2=d>0?b.l:b.r,y1=a.y+o,y2=b.y+o;if(Math.abs(y1-y2)<1)return[[x1,y1],[x2,y2]];const m=(x1+x2)/2;return[[x1,y1],[m,y1],[m,y2],[x2,y2]]}
+ if(r==='v'){const d=b.y>=a.y?1:-1,y1=d>0?a.b:a.t,y2=d>0?b.t:b.b,x1=a.x+o,x2=b.x+o;if(Math.abs(x1-x2)<1)return[[x1,y1],[x2,y2]];const m=(y1+y2)/2;return[[x1,y1],[x1,m],[x2,m],[x2,y2]]}
+ if(r==='hv'){const x1=b.x>=a.x?a.r:a.l,y2=b.y>=a.y?b.t:b.b;return[[x1,a.y],[b.x,a.y],[b.x,y2]]}
+ if(r==='vh'){const y1=b.y>=a.y?a.b:a.t,x2=b.x>=a.x?b.l:b.r;return[[a.x,y1],[a.x,b.y],[x2,b.y]]}
+ if(r==='lt'){const y=Math.min(a.t,b.t)-g;return[[a.x,a.t],[a.x,y],[b.x,y],[b.x,b.t]]}
+ if(r==='ll'){const x=Math.min(a.l,b.l)-g;return[[a.l,a.y],[x,a.y],[x,b.y],[b.l,b.y]]}
+ if(r==='lr'){const x=Math.max(a.r,b.r)+g;return[[a.r,a.y],[x,a.y],[x,b.y],[b.r,b.y]]}
+}
+function edgeSvg(pts,e,lab){
+ const d='M'+pts.map(p=>p.join(' ')).join(' L');
+ let s=`<path d="${d}" fill="none" stroke="var(--line)" stroke-width="2" ${e.d?'stroke-dasharray="6 5"':''} marker-end="url(#ah)"/>`;
+ if(e.a){let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  s+=`<circle class="tk" r="6" fill="var(--yel)" stroke="#111" stroke-width="1.5"><animateMotion dur="${Math.max(1.6,len/70).toFixed(1)}s" repeatCount="indefinite" path="${d}"/></circle>`}
+ if(lab){
+  let si=0;
+  if(e.lp==='last')si=pts.length-2;else if(e.lp==='first')si=0;else{let best=-1;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(L>best){best=L;si=i-1}}}
+  const [x1,y1]=pts[si],[x2,y2]=pts[si+1],mx=(x1+x2)/2,my=(y1+y2)/2,lines=lab.split('\n');
+  if(Math.abs(y1-y2)<1){const yy=e.lb?my+19:my-8-(lines.length-1)*17;s+=tl(mx,yy,lines,14,500,'var(--ink)','middle',17)}
+  else if(e.rot){s+=`<text transform="translate(${mx-8},${my}) rotate(-90)" font-size="14" font-weight="500" fill="var(--ink)" text-anchor="middle">${esc(lab)}</text>`}
+  else if(e.sl){s+=tl(mx-8,my+5-(lines.length-1)*8,lines,14,500,'var(--ink)','end',17)}
+  else s+=tl(mx+8,my+5-(lines.length-1)*8,lines,14,500,'var(--ink)','start',17);
+ }
+ return s;
+}
+function brSvg(br){let s='';for(const q of br){
+ const hz=Math.abs(q.y1-q.y2)<1;
+ if(hz){s+=`<path d="M${q.x1} ${q.y1-7} V${q.y1} H${q.x2} V${q.y1-7}" fill="none" stroke="var(--mute)" stroke-width="2"/>`+tl((q.x1+q.x2)/2,q.y1+20,[q.l],14,700,'var(--ink)')}
+ else{s+=`<path d="M${q.x1-7} ${q.y1} H${q.x1} V${q.y2} H${q.x1-7}" fill="none" stroke="var(--mute)" stroke-width="2"/><text transform="translate(${q.x1+18},${(q.y1+q.y2)/2}) rotate(90)" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">${esc(q.l)}</text>`}
+}return s}
+const DEFS=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>`;
+function mountFlow(id,spec){
+ const el=document.getElementById(id);if(!el)return null;const svg=el.querySelector('svg');
+ const draw=()=>{
+  const W=el.clientWidth;if(!W)return;
+  let L=spec.wide,nar=false;if(spec.narrow&&W<L.w*0.82){L=spec.narrow;nar=true}
+  const sw=Math.min(Math.max(W-8,L.w*0.8),L.w*1.1);
+  svg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);svg.style.width=sw+'px';svg.style.height=(sw*L.h/L.w)+'px';
+  const bx={};for(const k in L.p)bx[k]=B(L.p[k]);
+  let s=DEFS+(L.br?brSvg(L.br):'');
+  for(const e of spec.e){const a=bx[e.f],b=bx[e.t];if(!a||!b)continue;const ee=Object.assign({},e,nar?(e.n||{}):{});
+   const lab=nar&&e.n&&'l' in e.n?e.n.l:e.l;s+=edgeSvg(route(a,b,ee),ee,lab)}
+  for(const k in spec.nodes){if(!bx[k])continue;const n=Object.assign({},spec.nodes[k]);if(spec.hot&&spec.hot()===k)n.k='yel';s+=nodeSvg(k,n,bx[k],spec.click&&spec.click.has(k))}
+  svg.innerHTML=s;
+  if(spec.click)svg.querySelectorAll('.nd').forEach(g=>{const go=()=>spec.onClick(g.dataset.n);g.addEventListener('click',go);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})});
+ };
+ const ro=new ResizeObserver(draw);ro.observe(el);return draw;
+}
+function mountSeq(id,spec){
+ const el=document.getElementById(id);if(!el)return;const svg=el.querySelector('svg');
+ const draw=()=>{
+  const W=Math.min(el.clientWidth-8,1000);if(W<200)return;
+  const nar=W<640,n=spec.a.length,m=nar?46:90,gap=(W-2*m)/(n-1),X=i=>m+i*gap;
+  const hw=Math.min(nar?84:150,gap-8);let y=86,s=DEFS,body='';
+  for(const r of spec.m){
+   if(r.note!=null){const lab=nar&&r.ln?r.ln:r.l,nw=Math.min(Math.max(lab.length*7.4+24,90),W-8);let x=X(r.note)-nw/2;x=Math.max(4,Math.min(W-4-nw,x));
+    body+=`<rect x="${x}" y="${y}" width="${nw}" height="32" fill="${FILL[r.k||'plane']}" stroke="var(--line)" stroke-width="1"/>`+tl(x+nw/2,y+21,[lab],13,700,'#111'===tcol(r.k)?'#111':'var(--ink)');y+=46;continue}
+   const x1=X(r.f),x2=X(r.t),dir=x2>x1?1:-1,lab=nar&&r.ln?r.ln:r.l;y+=22;
+   body+=`<line x1="${x1}" y1="${y}" x2="${x2-dir*2}" y2="${y}" stroke="var(--line)" stroke-width="2" ${r.d?'stroke-dasharray="6 5"':''} marker-end="url(#ah)"/>`;
+   body+=`<text x="${(x1+x2)/2}" y="${y-8}" font-size="${nar?13:14}" font-weight="500" fill="var(--ink)" text-anchor="middle">${esc(lab)}</text>`;y+=24;
+  }
+  const H=y+14;
+  for(let i=0;i<n;i++){const x=X(i);s+=`<line x1="${x}" y1="56" x2="${x}" y2="${H-6}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 5"/>`;
+   s+=`<rect x="${x-hw/2}" y="12" width="${hw}" height="44" fill="${i===spec.hi?'var(--ink)':'var(--bg)'}" stroke="var(--line)" stroke-width="1.5"/>`+tl(x,39,[spec.a[i]],nar?13:15,700,i===spec.hi?'var(--bg)':'var(--ink)')}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.width=W+'px';svg.style.height=H+'px';svg.innerHTML=s+body;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(el);
+}
+
+/* ---------- diagrams ---------- */
+mountSeq('seq1',{a:['Worker','Your SMTP','Gmail','Inbox'],hi:1,m:[
+ {f:0,t:1,l:'MAIL FROM · RCPT TO · DATA',ln:'send mail'},
+ {note:1,l:'saved to its queue on disk',ln:'saved to queue'},
+ {f:1,t:0,l:'250 OK',d:1},
+ {note:0,l:'BullMQ job = completed',ln:'job completed',k:'yel'},
+ {f:1,t:2,l:'the same SMTP conversation',ln:'same talk'},
+ {f:2,t:1,l:'250 yes · 4xx later · 5xx no',ln:'250/4xx/5xx',d:1},
+ {note:1,l:'4xx: retry later · 5xx: send a bounce email',ln:'4xx retry · 5xx bounce'},
+ {f:2,t:3,l:'spam filters decide',ln:'filters',d:1},
+ {note:0,l:'the worker never hears any of this',ln:'worker hears nothing'}]});
+
+mountSeq('seq2',{a:['Worker','SES','Gmail'],hi:1,m:[
+ {f:0,t:1,l:'SendEmail (API call)',ln:'SendEmail'},
+ {f:1,t:0,l:'MessageId: custody taken',ln:'MessageId',d:1},
+ {note:0,l:'BullMQ job = completed',ln:'job completed',k:'yel'},
+ {f:1,t:2,l:'attempt 1',ln:'attempt 1'},
+ {f:2,t:1,l:'421: busy, try later',ln:'421 later',d:1},
+ {note:1,l:'soft bounce: SES waits and retries',ln:'waits, retries'},
+ {f:1,t:2,l:'attempt 2',ln:'attempt 2'},
+ {f:2,t:1,l:'250 OK: Gmail took custody',ln:'250 OK',d:1},
+ {f:1,t:0,l:'"Delivery" event, later, via SNS → SQS',ln:'Delivery event',d:1},
+ {note:0,l:'now your app knows: delivered to Gmail\'s server',ln:'app knows: delivered',k:'yel'}]});
+
+const treeMap={A:0,Q:1,P25:2,C:3,Bad:4,Dn:5,n0:6};
+const treeNodes={
+ n0:{t:'Next outage: read the worker logs',k:'dark'},
+ d1:{t:'Worker\nerrors?',k:'dia'},
+ A:{t:'A · SMTP unreachable',s:'ECONNREFUSED / ETIMEDOUT\nfix host · fallback helps'},
+ Q:{t:'Mail queue\ngrowing?',k:'dia'},
+ d3:{t:'Why\ndeferred?',k:'dia'},
+ d4:{t:'What does\nthe log say?',k:'dia'},
+ P25:{t:'Port 25 blocked',s:'make SES primary'},
+ C:{t:'C · Gmail rate-limits',s:'fix PTR · TLS · SPF · DKIM'},
+ Dn:{t:'D · Accepted, then spam',s:'check DMARC, Postmaster'},
+ Bad:{t:'Bad address',s:'suppress · never fail over'}};
+redrawTree=mountFlow('fl-tree',{nodes:treeNodes,click:new Set(['A','P25','C','Dn','Bad','Q','n0']),
+ hot:()=>Object.keys(treeMap).find(k=>treeMap[k]===dsel&&k!=='n0'&&k!=='Q'),
+ onClick:k=>{dsel=treeMap[k];showD();dres.scrollIntoView({behavior:'smooth',block:'nearest'})},
+ e:[{f:'n0',t:'d1',r:'v'},{f:'d1',t:'A',l:'yes'},{f:'d1',t:'Q',r:'v',l:'no: jobs completed'},
+  {f:'Q',t:'d3',r:'hv',l:'yes'},{f:'Q',t:'d4',r:'hv',l:'no'},
+  {f:'d3',t:'P25',r:'hv',l:'timed out'},{f:'d3',t:'C',r:'hv',l:'421 / 4.7.x'},
+  {f:'d4',t:'Dn',r:'hv',l:'status=sent',sl:1},{f:'d4',t:'Bad',r:'hv',l:'550 5.1.1'}],
+ wide:{w:940,h:610,p:{n0:[470,40,330,48],d1:[470,150,200,90],A:[170,150,250,76],Q:[470,300,200,90],d3:[250,440,190,90],d4:[690,440,190,90],
+  P25:[120,560,210,60],C:[365,560,210,60],Dn:[585,560,200,60],Bad:[820,560,200,60]}}});
+
+mountFlow('fl-rel',{nodes:{app:{t:'Your worker'},snd:{t:'Sender',s:'SES or your SMTP',k:'dark'},gm:{t:'Gmail server'},ib:{t:'Inbox or spam'}},
+ e:[{f:'app',t:'snd',l:'hand over'},{f:'snd',t:'gm',l:'deliver',n:{r:'v'}},{f:'gm',t:'ib',l:'filter',d:1,n:{r:'v'}},
+  {f:'gm',t:'app',r:'lt',g:46,d:1,l:'Visibility: did it arrive? (events come back)',n:{r:'ll',g:30,rot:1,l:'Visibility: events'}}],
+ wide:{w:900,h:290,p:{app:[90,140,140],snd:[350,140,170,64],gm:[605,140,150],ib:[825,140,140]},
+  br:[{x1:20,y1:206,x2:435,y2:206,l:'Availability: is the sender up?'},{x1:265,y1:252,x2:880,y2:252,l:'Deliverability: accepted, and in the inbox?'}]},
+ narrow:{w:360,h:430,p:{app:[170,40,190,52],snd:[170,145,200,64],gm:[170,260,190,52],ib:[170,370,190,52]},
+  br:[{x1:292,y1:16,x2:292,y2:176,l:'Availability'},{x1:326,y1:115,x2:326,y2:396,l:'Deliverability'}]}});
+
+mountFlow('fl-dns',{nodes:{you:{t:'Your worker'},ses:{t:'SES',s:'signs as yourdomain.com',k:'dark'},gm:{t:'Gmail',s:'checks the signature'},
+  dns:{t:'Your DNS',s:'SPF · 3 DKIM CNAMEs · DMARC · MAIL FROM',k:'plane'}},
+ e:[{f:'you',t:'ses',l:'SendEmail',n:{r:'v'}},{f:'ses',t:'gm',l:'signed mail',n:{r:'v'}},
+  {f:'gm',t:'dns',r:'vh',l:'looks up your records',n:{r:'v',l:'looks up your records'}},
+  {f:'dns',t:'ses',r:'v',l:'CNAMEs point to SES\'s keys',d:1,n:{r:'lr',g:14,rot:0,l:''}}],
+ wide:{w:900,h:320,p:{you:[110,80,160,52],ses:[420,80,200,64],gm:[730,80,180,64],dns:[420,260,400,70]}},
+ narrow:{w:360,h:510,p:{you:[170,36,200,48],ses:[170,140,230,64],gm:[170,256,200,60],dns:[170,440,320,80]}}});
+
+mountFlow('fl-ev',{nodes:{w:{t:'Worker'},ses:{t:'SES',k:'dark'},gm:{t:'Gmail'},ib:{t:'Inbox or spam'},
+  cs:{t:'Configuration set',s:'which events, where to'},sns:{t:'SNS topic'},sqs:{t:'SQS queue',s:'holds events if you\'re down',k:'plane'},
+  con:{t:'Your consumer'},db:{t:'emails table',s:'status by MessageId',k:'plane'}},
+ e:[{f:'w',t:'ses',o:-9,l:'SendEmail',n:{r:'v',o:-14,l:''}},{f:'ses',t:'w',o:9,lb:1,d:1,l:'MessageId',n:{r:'v',o:14,l:''}},
+  {f:'ses',t:'gm',l:'deliver',n:{r:'v'}},{f:'gm',t:'ib',d:1,l:'filter',n:{r:'v',l:''}},
+  {f:'ses',t:'cs',r:'v',l:'Delivery · Bounce · Complaint · Delay',n:{r:'h',l:''}},
+  {f:'cs',t:'sns',a:1,l:'publish',n:{r:'v'}},{f:'sns',t:'sqs',a:1,l:'subscribe',n:{r:'v'}},
+  {f:'sqs',t:'con',r:'v',a:1,l:'read',n:{l:''}},{f:'con',t:'db',a:1,l:'update status',n:{l:''}}],
+ wide:{w:980,h:380,p:{w:[75,70,120,52],ses:[310,70,140,56],gm:[590,70,140,52],ib:[850,70,150,52],
+  cs:[310,210,200,60],sns:[600,210,140,56],sqs:[850,210,180,60],con:[850,330,170,52],db:[500,330,230,60]}},
+ narrow:{w:360,h:500,p:{w:[92,40,160,48],ses:[92,140,160,52],gm:[92,240,160,48],ib:[92,340,160,48],
+  cs:[272,140,166,60],sns:[272,240,160,48],sqs:[272,340,166,60],con:[272,452,160,48],db:[92,452,160,60]}}});
+
+mountFlow('fl-arch',{nodes:{api:{t:'API',s:'"reset my password"'},tbl:{t:'emails table',s:'id · status · provider\nproviderId · expiresAt',k:'plane'},
+  q:{t:'BullMQ queue',s:'jobId = emailId'},wk:{t:'Worker',s:'checks expiry + status'},cb:{t:'Circuit\nclosed?',k:'dia'},
+  p:{t:'Primary: SES API',k:'dark'},f:{t:'Fallback: your SMTP'},mx:{t:'Recipient MX',s:'Gmail, Outlook …'},
+  ev:{t:'SNS → SQS',s:'SES events',k:'plane'},cn:{t:'Event consumer'},
+  mon:{t:'Monitoring',s:'queue depth · failovers\nno-event emails · link clicks',k:'plane'}},
+ e:[{f:'api',t:'tbl',r:'v',l:'1. insert row (queued)'},{f:'api',t:'q',l:'2. enqueue'},{f:'q',t:'wk',r:'v',l:'pick job'},
+  {f:'wk',t:'tbl',l:'read / save'},{f:'wk',t:'cb',r:'v'},
+  {f:'cb',t:'p',r:'hv',lp:'last',l:'yes'},{f:'cb',t:'f',r:'hv',lp:'last',l:'no'},
+  {f:'p',t:'mx'},{f:'f',t:'mx'},{f:'mx',t:'ev',r:'v',l:'reported by SES'},
+  {f:'ev',t:'cn',a:1,l:'events'},{f:'cn',t:'tbl',r:'hv',a:1,l:'3. update status by MessageId'}],
+ wide:{w:1000,h:600,p:{api:[100,50,200,56],tbl:[100,210,200,76],q:[400,50,200,56],wk:[400,210,210,64],cb:[400,360,190,84],
+  p:[640,300,190,56],f:[640,420,190,56],mx:[860,360,150,64],ev:[860,530,180,64],cn:[600,530,180,52],mon:[850,70,250,76]}}});
+
+mountFlow('fl-cb',{nodes:{c:{t:'Closed',s:'send via primary'},o:{t:'Open',s:'send via fallback',k:'yel'},hh:{t:'Half-open',s:'1 test job on primary'}},
+ e:[{f:'c',t:'o',o:-12,l:'5 failures in 60 s',n:{r:'v',o:-40,sl:1}},{f:'o',t:'hh',o:-12,l:'cool-down ends',n:{r:'v',o:-40,sl:1}},
+  {f:'hh',t:'o',o:12,lb:1,d:1,l:'test fails',n:{r:'v',o:40}},{f:'hh',t:'c',r:'lt',g:40,l:'test succeeds',n:{r:'lr',g:30,rot:1}}],
+ wide:{w:900,h:210,p:{c:[150,130,190,60],o:[450,130,190,60],hh:[750,130,210,60]}},
+ narrow:{w:360,h:410,p:{c:[170,45,200,60],o:[170,205,200,60],hh:[170,365,200,60]}}});
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const t=b.parentElement.querySelector('pre').innerText;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select to copy'}setTimeout(()=>b.textContent='Copy',1800)}));
+}
+</script>
+</body>
+</html>

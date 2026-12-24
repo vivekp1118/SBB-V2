@@ -1,0 +1,12 @@
+﻿# secrets and local state
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+*.p12
+# obsidian per-machine state
+.obsidian/workspace*.json
+.obsidian/cache
+# claude local overrides
+.claude/settings.local.json

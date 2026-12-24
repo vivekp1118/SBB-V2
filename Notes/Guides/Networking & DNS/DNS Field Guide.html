@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNS Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: a light, illustrated explainer; ink outlines, pastel fills, little server characters with speech bubbles */
+:root{
+  --bg:#fffdf8; --paper:#ffffff; --ink:#1b1b1f; --hi:#1b1b1f; --text:#3b3b44; --mute:#6e6c78;
+  --line:#1b1b1f; --line2:#e7e2d6; --s1:#ffffff; --s2:#f5f2ea;
+  --blue:#d6e4ff; --violet:#e9dcff; --mint:#cbf2df; --yellow:#ffec9e; --pink:#ffd6df; --orange:#ffdcbf; --grey:#ecebe7;
+  --acc:#2f54eb; --acc-soft:#d6e4ff; --sub:#2f54eb; --dom:#7a3cf0; --tld:#0b8a6a; --root:#6e6c78;
+  --good:#0f8a52; --good-soft:#cbf2df; --bad:#df3b45; --bad-soft:#ffd6df; --warn:#b86200; --warn-soft:#ffec9e;
+  --display:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Kalam","Comic Neue","Segoe Print",cursive;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sh:4px 4px 0 var(--ink);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.75 var(--body);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 1px 1px,rgba(27,27,31,.07) 1px,transparent 0);background-size:22px 22px}
+::selection{background:var(--yellow)}
+a{color:var(--acc)}
+b,strong{color:var(--ink);font-weight:600}
+code{font:500 .84em var(--mono);color:var(--ink);background:var(--grey);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:8px}
+.ab b{color:var(--acc);font-weight:700}
+.hand{font:700 21px/1.2 var(--hand);color:var(--acc);display:inline-block;transform:rotate(-3deg)}
+
+/* bar */
+.bar{position:sticky;top:0;z-index:30;height:62px;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--ink)}
+.bar-in{max-width:1200px;margin:auto;height:100%;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:800 18px var(--display);color:var(--ink);display:flex;gap:10px;align-items:center;letter-spacing:-.01em}
+.brand::before{content:"";width:22px;height:22px;border-radius:7px;background:var(--yellow);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.brand span{font:400 17px var(--hand);color:var(--mute)}
+.trace-btn{font:700 14.5px var(--body);color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:12px;padding:7px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.trace-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.trace-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.trace-btn svg{width:14px;height:14px}
+.progress{position:absolute;left:0;bottom:-2px;height:4px;background:var(--acc);width:0}
+
+/* layout */
+.layout{max-width:1200px;margin:auto;padding:0 24px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:72px}
+.toc{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 62px);overflow:auto;padding:48px 0}
+.toc p{font:700 18px var(--hand);color:var(--mute);margin:26px 0 6px}
+.toc p:first-child{margin-top:0}
+.toc a{display:grid;grid-template-columns:30px 1fr;padding:5px 10px;margin-left:-10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.4;border:2px solid transparent}
+.toc a span{font:600 12px var(--mono);color:var(--mute);padding-top:2px}
+.toc a:hover{background:var(--paper);border-color:var(--line2)}
+.toc a.on{background:var(--yellow);border-color:var(--ink);color:var(--ink);font-weight:600}
+.content{max-width:740px;min-width:0;padding-bottom:140px}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+
+/* hero */
+.hero{padding:72px 0 40px}
+.kicker{font:700 20px var(--hand);color:var(--acc);transform:rotate(-1.5deg);display:inline-block}
+h1{font:800 clamp(44px,7.5vw,78px)/.98 var(--display);color:var(--ink);letter-spacing:-.035em;margin:12px 0 22px;text-wrap:balance}
+h1 mark{background:linear-gradient(transparent 58%,var(--yellow) 58%);color:inherit;padding:0 .05em}
+.lede{font-size:20px;line-height:1.6;color:var(--text);max-width:40ch;margin:0}
+.hero-art{margin:40px 0 0;background:var(--paper);border:2px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:18px;overflow-x:auto}
+.hero-art svg{display:block;width:100%;height:auto;min-width:560px}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px}
+@media (max-width:640px){.parts{grid-template-columns:minmax(0,1fr)}}
+.parts a{display:block;text-decoration:none;color:var(--text);border:2px solid var(--ink);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
+.parts a:nth-child(1){background:var(--blue)}.parts a:nth-child(2){background:var(--mint)}.parts a:nth-child(3){background:var(--pink)}
+.parts a:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.parts i{font:700 16px var(--hand);font-style:normal;color:var(--ink);opacity:.7}
+.parts b{display:block;font:800 21px var(--display);margin:2px 0 2px}
+.parts span{font-size:14px}
+
+/* parts + chapters */
+.part{padding:110px 0 0}
+.part-k{display:inline-flex;align-items:center;gap:12px;font:800 15px var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:8px 18px;box-shadow:3px 3px 0 var(--ink)}
+.ch{padding:88px 0 0;scroll-margin-top:72px}
+.ch-top{display:flex;gap:12px;align-items:center}
+.ch-top span:first-child{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:800 18px var(--display);color:var(--ink);background:var(--c,var(--yellow));transform:rotate(-4deg)}
+.ch-top span:last-child{font:700 19px var(--hand);color:var(--mute)}
+.ch:nth-of-type(5n+1){--c:var(--yellow)}.ch:nth-of-type(5n+2){--c:var(--blue)}.ch:nth-of-type(5n+3){--c:var(--mint)}.ch:nth-of-type(5n+4){--c:var(--pink)}.ch:nth-of-type(5n){--c:var(--violet)}
+.ch h3{font:800 clamp(30px,4vw,42px)/1.08 var(--display);color:var(--ink);letter-spacing:-.03em;margin:18px 0 10px;text-wrap:balance}
+.ch-q{font-size:18.5px;color:var(--mute);margin:0 0 32px}
+h4{font:800 22px var(--display);color:var(--ink);letter-spacing:-.015em;margin:52px 0 16px}
+p{margin:0 0 18px;max-width:64ch}
+
+/* points */
+.pts{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:12px;max-width:64ch}
+.pts li{position:relative;padding-left:32px}
+.pts li::before{content:"";position:absolute;left:2px;top:.42em;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
+.pts li.key{font-weight:500;color:var(--ink)}
+.pts li.key::before{content:"★";background:var(--yellow);width:20px;height:20px;left:-1px;top:.2em;display:grid;place-items:center;font-size:11px;line-height:1;color:var(--ink)}
+.note{margin:28px 0 0;padding:16px 20px;border:2px solid var(--ink);border-radius:16px;background:var(--yellow);box-shadow:var(--sh);font-size:15.5px;color:var(--ink);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;transform:rotate(-.4deg)}
+.note > i{font:700 19px var(--hand);font-style:normal;color:var(--ink)}
+.note code{background:rgba(255,255,255,.7)}
+@media (max-width:560px){.note{grid-template-columns:1fr}}
+
+/* figures */
+.fig{margin:0 0 36px;border:2px solid var(--ink);border-radius:20px;padding:30px 24px;background:var(--paper);box-shadow:var(--sh);overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:560px}
+.fig figcaption{font:400 17px/1.4 var(--hand);color:var(--mute);margin-top:18px;text-align:center}
+.s-box{fill:#fff;stroke:var(--ink);stroke-width:2}
+.s-t{fill:var(--ink);font:700 14.5px var(--body)}
+.s-s{fill:var(--mute);font:400 15px var(--hand)}
+.s-k{fill:var(--ink);font:700 15.5px var(--hand)}
+.s-c{fill:var(--ink);font:500 12.5px var(--mono)}
+
+.flow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+.pill{font:600 clamp(15px,2.2vw,20px) var(--mono);color:var(--ink);padding:12px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--blue);box-shadow:3px 3px 0 var(--ink)}
+.pill.ip{background:var(--mint)}
+.arrow{display:flex;flex-direction:column;align-items:center;font:700 17px var(--hand);color:var(--ink);gap:0}
+.dash{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+
+.anatomy{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px;font:700 clamp(28px,6vw,52px) var(--mono);padding:4px 0}
+.anatomy .p{display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 12px;border-radius:14px;border:2px solid var(--ink)}
+.anatomy .c-sub{background:var(--blue)}.anatomy .c-dom{background:var(--violet)}.anatomy .c-tld{background:var(--mint)}.anatomy .c-root{background:var(--grey)}
+.anatomy .p{color:var(--ink)}
+.anatomy i{font:700 17px var(--hand);font-style:normal;white-space:nowrap;margin-top:-6px}
+.anatomy .dot{color:var(--ink);align-self:center}
+.c-sub,.c-dom,.c-tld,.c-root{color:var(--ink)}
+
+.recline{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font:600 14px var(--mono)}
+.recline .f{display:flex;flex-direction:column;align-items:center;gap:8px}
+.recline .f > span{padding:9px 13px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);overflow-wrap:anywhere}
+.recline .f:nth-child(1) > span{background:var(--blue)}.recline .f:nth-child(4) > span{background:var(--yellow)}.recline .f:nth-child(5) > span{background:var(--mint)}
+.recline i{font:700 17px var(--hand);font-style:normal;color:var(--ink)}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 0 36px;border:2px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:2px dashed var(--line2)}
+tr:last-child td{border-bottom:0}
+th{font:800 14px var(--display);color:var(--ink);background:var(--blue);border-bottom:2px solid var(--ink)}
+td.t{font:700 14px var(--mono);color:var(--ink);white-space:nowrap}
+td.v{font:500 13px var(--mono);color:var(--mute)}
+.owner{font:700 12px var(--mono);padding:2px 9px;border-radius:999px;white-space:nowrap;border:2px solid var(--ink)}
+.owner.us{background:var(--blue)}.owner.aws{background:var(--mint)}.owner.reg{background:var(--grey)}
+
+/* cells */
+.cells{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px;margin:30px 0 36px}
+.cells > div{padding:20px;border:2px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:var(--sh)}
+.cells > div:nth-child(1){background:var(--grey)}.cells > div:nth-child(2){background:var(--orange)}.cells > div.hl{background:var(--blue)}.cells > div.hl-g{background:var(--mint)}
+.cells .k{font:700 17px var(--hand);color:var(--ink)!important}
+.cells h5{font:800 19px var(--display);color:var(--ink);margin:4px 0 4px}
+.cells p{font-size:15px;margin:0;color:var(--text)}
+.cells ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--ink)}
+.cells li{padding-left:22px;position:relative}
+.cells li::before{content:"✓";position:absolute;left:0;font-weight:800}
+@media (max-width:680px){.cells{grid-template-columns:minmax(0,1fr)}}
+
+/* labels */
+.lab{font:700 11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);display:inline-block}
+.lab.blue{background:var(--blue)}.lab.green{background:var(--mint)}.lab.red{background:var(--pink)}.lab.amber{background:var(--yellow)}
+
+/* code */
+.code{position:relative;background:var(--ink);border:2px solid var(--ink);border-radius:18px;margin:0 0 36px;box-shadow:4px 4px 0 var(--acc)}
+.code pre{margin:0;padding:46px 22px 20px;overflow-x:auto;font:400 13.5px/1.8 var(--mono);color:#f2f0ea}
+.code .lang{position:absolute;left:18px;top:12px;display:flex;gap:6px;align-items:center;font:700 16px var(--hand);color:#b9b6ad}
+.code .lang::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff6b6b;box-shadow:16px 0 0 #ffd93d,32px 0 0 #6bcB77;margin-right:42px}
+.code button{position:absolute;right:12px;top:10px;font:700 12.5px var(--body);background:var(--yellow);color:var(--ink);border:2px solid #fff;border-radius:9px;padding:3px 10px;cursor:pointer}
+.cm{color:#9b978d}
+
+/* buttons */
+.btn{font:700 14px var(--body);color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:7px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--yellow)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:#fff}
+.seg button{font:700 13.5px var(--body);border:0;background:transparent;color:var(--mute);padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.controls .seg{margin-left:auto}
+.panel{border:2px solid var(--ink);border-radius:18px;padding:18px;background:var(--paper);box-shadow:var(--sh)}
+
+/* comic strip */
+.comic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 36px;counter-reset:pn}
+@media (max-width:720px){.comic{grid-template-columns:minmax(0,1fr)}}
+.cp{position:relative;border:2px solid var(--ink);border-radius:18px;background:#fff;box-shadow:var(--sh);padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;counter-increment:pn}
+.cp::before{content:counter(pn);position:absolute;top:-12px;left:-10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 13px var(--display)}
+.bub{position:relative;font:700 17px/1.3 var(--hand);color:var(--ink);background:var(--bubc,#fff);border:2px solid var(--ink);border-radius:16px;padding:10px 12px;min-height:74px}
+.bub::after{content:"";position:absolute;left:26px;bottom:-11px;width:16px;height:16px;background:var(--bubc,#fff);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.bub code{font-size:12px;background:rgba(255,255,255,.75)}
+.who{display:flex;gap:10px;align-items:center;font:800 14.5px var(--display);color:var(--ink);padding-left:8px}
+.who svg{width:46px;height:46px;flex:none}
+.who small{display:block;font:400 12px var(--mono);color:var(--mute)}
+.cp .lab{position:absolute;top:-13px;right:14px;z-index:1}
+.sim-node text.s-t{font-size:17px}
+.sim-node text.s-s{font-size:16px!important}
+
+/* sim */
+.sim-node rect{fill:#fff;stroke:var(--ink);stroke-width:2;transition:fill .25s}
+.sim-node.on rect{fill:var(--yellow);stroke-width:2.5}
+
+.sim-edge{stroke:#cfc9ba;stroke-width:2;stroke-dasharray:6 6}
+.sim-edge.on{stroke:var(--ink);stroke-width:3;stroke-dasharray:none}
+.sim-edge.used{stroke:#9a968b}
+.packet{fill:var(--acc);stroke:var(--ink);stroke-width:2}
+.readout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:36px}
+@media (max-width:700px){.readout{grid-template-columns:minmax(0,1fr)}}
+.step-meta{font:500 12.5px var(--mono);color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.msg{font:700 20px/1.3 var(--hand);color:var(--ink);margin:12px 0 6px;overflow-wrap:anywhere}
+.why{margin:0;font-size:15px}
+.track{display:flex;gap:4px;margin-top:16px}
+.track span{flex:1;height:8px;border-radius:8px;background:var(--grey);border:1.5px solid var(--ink)}
+.track span.on{background:var(--acc)}
+.cache ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.cache li{font:500 12px var(--mono);color:var(--ink);padding:6px 9px;border-radius:9px;border:2px solid var(--ink);background:#fff;overflow-wrap:anywhere}
+.cache li.new{background:var(--mint)}
+.cache li.empty{font:400 16px var(--hand);color:var(--mute);border-style:dashed}
+
+/* ttl */
+.ttl-bar{position:relative;height:50px;border-radius:14px;border:2px solid var(--ink);margin:20px 0 8px;overflow:hidden;background:var(--mint)}
+.ttl-old{position:absolute;inset:0 auto 0 0;background:var(--yellow);border-right:2px solid var(--ink);display:flex;align-items:center;padding-left:14px;font:700 17px var(--hand);color:var(--ink);white-space:nowrap;transition:width .4s}
+.ttl-new{position:absolute;inset:0 0 0 auto;display:flex;align-items:center;padding-right:14px;font:700 17px var(--hand);color:var(--ink)}
+.big{font:800 32px var(--display);color:var(--ink);letter-spacing:-.03em}
+
+/* slots */
+.slots{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px;margin:0 0 36px}
+@media (max-width:700px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{border:2px solid var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:7px;background:#fff;box-shadow:var(--sh)}
+.slot .nm{font:700 14px var(--mono);color:var(--ink);margin-bottom:4px}
+.slot .row{display:flex;justify-content:space-between;gap:10px;font:500 12.5px var(--mono);color:var(--ink);padding:7px 10px;border-radius:10px;border:2px solid var(--ink);background:var(--grey);overflow-wrap:anywhere}
+.slot .row small{font:400 15px var(--hand);color:var(--mute)}
+.slot .row.ok{background:var(--mint)}
+.slot .row.bad{background:var(--pink);border-style:dashed;text-decoration:line-through;text-decoration-thickness:2px}
+.slot .row.empty{background:transparent;border-style:dashed;color:var(--mute)}
+.slot .vd{font:700 17px/1.3 var(--hand);margin-top:auto;padding-top:8px;color:var(--ink)}
+.vd.ok b{color:var(--good)}.vd.bad b{color:var(--bad)}
+
+/* alb */
+.alb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:700px){.alb{grid-template-columns:minmax(0,1fr)}}
+.client{border:2px solid var(--ink);border-radius:14px;padding:11px 14px;margin:8px 0;background:#fff;transition:background .3s}
+.client .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;color:var(--ink)}
+.client .r{font:500 12px var(--mono);color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.client .st{font:700 11px var(--mono);padding:2px 8px;border-radius:999px;border:2px solid var(--ink)}
+.client.ok{background:var(--mint)}.client.ok .st{background:#fff}
+.client.fail{background:var(--pink);animation:shake .4s}.client.fail .st{background:var(--bad);color:#fff}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.lb{border:2px solid var(--ink);border-radius:16px;padding:14px;background:var(--blue);box-shadow:3px 3px 0 var(--ink)}
+.lb .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:800 16px var(--display);color:var(--ink)}
+.lb .h small{font:400 15px var(--hand);color:var(--ink)}
+.nodes{display:grid;gap:7px;margin-top:10px}
+.node{display:flex;justify-content:space-between;gap:8px;font:600 12.5px var(--mono);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:7px 10px;background:#fff}
+.node.fresh{background:var(--yellow);animation:pop .5s}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg)}}
+.log{font:700 17px/1.35 var(--hand);color:var(--ink);min-height:1.6em}
+
+/* chooser */
+.chooser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+@media (max-width:700px){.chooser{grid-template-columns:minmax(0,1fr)}}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:700 15px var(--body);color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 15px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;box-shadow:3px 3px 0 var(--ink);transition:transform .12s}
+.opt span{color:var(--mute);font:500 12px var(--mono)}
+.opt:hover{transform:translate(-1px,-1px)}
+.opt[aria-pressed="true"]{background:var(--yellow)}
+.abox{background:var(--mint);color:var(--ink);border:2px solid var(--ink);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:6px 6px 0 var(--ink)}
+.abox .k{font:700 18px var(--hand)}
+.abox .v{font:800 26px var(--display);letter-spacing:-.02em}
+.abox p{margin:0;font-size:15px}
+.abox code{background:rgba(255,255,255,.75)}
+.abox .ab b{color:var(--acc)}
+
+/* steps */
+.steps{list-style:none;margin:0 0 36px;padding:0;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:12px;border:2px solid var(--ink);background:var(--yellow);display:grid;place-items:center;font:800 16px var(--display);color:var(--ink)}
+.steps b{display:block;font:800 17px var(--display);color:var(--ink)}
+.steps span{display:block;font-size:15px;margin-top:2px}
+
+/* glossary + qa */
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:0 0 44px}
+.gloss div{padding:14px 16px;border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.gloss div:nth-child(4n+1){background:var(--blue)}.gloss div:nth-child(4n+2){background:var(--mint)}.gloss div:nth-child(4n+3){background:var(--pink)}.gloss div:nth-child(4n){background:var(--violet)}
+.gloss .w{font:800 20px var(--display);color:var(--ink)}
+.gloss .ab{font-size:14.5px}
+.qa{display:grid;gap:10px}
+.qa a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;text-decoration:none;padding:14px 18px;border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:3px 3px 0 var(--ink);transition:transform .12s}
+.qa a:hover{transform:translate(-2px,-2px);background:var(--yellow)}
+.qa b{font:800 16.5px var(--display)}
+.qa span{font-size:15px;color:var(--text);grid-column:1}
+.qa i{font:700 18px var(--hand);font-style:normal;color:var(--acc);grid-row:1/3;grid-column:2;align-self:center}
+footer{margin-top:90px;padding:24px 0 0;border-top:2px dashed var(--ink);font:700 18px/1.5 var(--hand);color:var(--mute)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(27,27,31,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(450px,100vw);background:var(--bg);border-left:2px solid var(--ink);z-index:41;transform:translateX(102%);transition:transform .3s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dr-head{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:2px solid var(--ink);background:var(--yellow)}
+.dr-head b{font:800 19px var(--display)}
+.dr-body{padding:20px;overflow:auto}
+.dr-body label{font:700 17px var(--hand);color:var(--mute)}
+.tr-row{display:flex;gap:8px;margin:8px 0 10px}
+.tr-row input{flex:1;min-width:0;font:600 14px var(--mono);padding:9px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.tr-ex{display:flex;flex-wrap:wrap;gap:2px;font:400 16px var(--hand);color:var(--mute);align-items:center;margin-bottom:14px}
+.tr-ex button{font:600 12px var(--mono);border:0;background:none;color:var(--acc);cursor:pointer;padding:2px 6px;text-decoration:underline wavy;text-underline-offset:4px}
+.tr-name{font:700 21px var(--mono);margin:18px 0 6px;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);background:#fff;overflow-wrap:anywhere}
+.tr-name span{color:var(--mute);opacity:.35;transition:all .3s;border-radius:6px;padding:0 2px}
+.tr-name span.hit{opacity:1;color:var(--ink)}
+.tr-name span.cur{background:var(--yellow)}
+.tr-alias{font:500 12px var(--mono);color:var(--mute);margin:0 0 12px 2px;overflow-wrap:anywhere;opacity:.35;transition:opacity .3s}
+.tr-alias.on{opacity:1;color:var(--acc)}
+.tr-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tr-steps li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:2px 10px;padding:9px 11px;border:2px solid var(--ink);border-radius:12px;background:#fff;opacity:.35;transition:opacity .3s,transform .2s}
+.tr-steps li.seen{opacity:1}
+.tr-steps li.cur{background:var(--blue);transform:translateX(-3px);box-shadow:3px 3px 0 var(--ink)}
+.tr-steps .lab{grid-row:span 2;align-self:start;text-align:center}
+.tr-steps .who{font:800 14.5px var(--display);color:var(--ink)}
+.tr-steps .ans{font:500 12px/1.5 var(--mono);color:var(--text);overflow-wrap:anywhere}
+.tr-err{color:var(--bad);font:700 17px var(--hand)}
+.note.cav{transform:none;background:#fff}
+.note.cav > div > span{display:block;margin-bottom:12px}
+.paths{display:grid;gap:8px}
+.path-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:9px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);font-size:14.5px}
+.path-r .lab{min-width:116px;text-align:center}
+.path-r small{flex-basis:100%;font:400 16px var(--hand);color:var(--mute);padding-left:2px}
+@media (min-width:640px){.path-r small{flex-basis:auto;margin-left:auto}}
+.cchain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.cbox{flex:1 1 110px;border:2px solid var(--ink);border-radius:14px;background:var(--cc);padding:10px 12px;box-shadow:3px 3px 0 var(--ink)}
+.cbox b{display:block;font:800 15px var(--display);color:var(--ink)}
+.cbox span{display:block;font-size:13px;line-height:1.35;color:var(--text);margin-top:2px}
+.carr{align-self:center;font:700 16px var(--hand);color:var(--bad);white-space:nowrap}
+@media (max-width:760px){.cchain{flex-direction:column}.carr{align-self:flex-start;padding-left:14px}}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <div class="brand">DNS Field Guide <span>/ team notes</span></div>
+  <button class="trace-btn" id="openTrace" type="button" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2"/></svg>Trace a domain</button>
+</div><div class="progress" id="progress"></div></div>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents" id="toc">
+  <p>DNS itself</p>
+  <a href="#why"><span>01</span>Why DNS</a>
+  <a href="#name"><span>02</span>Names</a>
+  <a href="#zones"><span>03</span>Zones</a>
+  <a href="#ns"><span>04</span>Nameservers</a>
+  <a href="#records"><span>05</span>Records</a>
+  <a href="#lookup"><span>06</span>Lookup</a>
+  <a href="#ttl"><span>07</span>TTL</a>
+  <p>Our setup</p>
+  <a href="#cname"><span>08</span>CNAME</a>
+  <a href="#alb"><span>09</span>Our ALB</a>
+  <a href="#choose"><span>10</span>Which record</a>
+  <a href="#tls"><span>11</span>HTTPS</a>
+  <a href="#verify"><span>12</span>Debug</a>
+  <p>Reference</p>
+  <a href="#change"><span>13</span>Changes</a>
+  <a href="#security"><span>14</span>Security</a>
+  <a href="#glossary"><span>15</span>Glossary</a>
+</nav>
+
+<main class="content">
+<header class="hero">
+  <div class="kicker">team notes · drawn for visual brains ✏️</div>
+  <h1>DNS, from the <mark>ground&nbsp;up</mark>.</h1>
+  <p class="lede">Every question you asked, answered in order. One idea per chapter, one picture each.</p>
+  <div class="hero-art"><svg viewBox="0 0 700 250" role="img" aria-label="The browser asks DNS where app.lmsgov.live is; DNS answers 203.0.113.10; the browser goes to the load balancer">
+  <g transform="translate(20,70)"><rect x="0" y="0" width="150" height="110" rx="16" fill="#d6e4ff" stroke="#1b1b1f" stroke-width="3"/><path d="M0 28h150" stroke="#1b1b1f" stroke-width="3"/><circle cx="16" cy="14" r="5" fill="#ff8a8a" stroke="#1b1b1f" stroke-width="2"/><circle cx="32" cy="14" r="5" fill="#ffd93d" stroke="#1b1b1f" stroke-width="2"/><circle cx="48" cy="14" r="5" fill="#6bcb77" stroke="#1b1b1f" stroke-width="2"/>
+   <circle cx="55" cy="60" r="5" fill="#1b1b1f"/><circle cx="95" cy="60" r="5" fill="#1b1b1f"/><path d="M60 82q15 12 30 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+   <text x="75" y="140" text-anchor="middle" style="font:700 20px var(--hand);fill:#1b1b1f">browser</text></g>
+  <g transform="translate(150,8)"><rect x="0" y="0" width="200" height="54" rx="18" fill="#fff" stroke="#1b1b1f" stroke-width="2.5"/><path d="M30 54l-8 18 24-18" fill="#fff" stroke="#1b1b1f" stroke-width="2.5" stroke-linejoin="round"/><path d="M29 52h18" stroke="#fff" stroke-width="4"/>
+   <text x="100" y="24" text-anchor="middle" style="font:700 17px var(--hand);fill:#1b1b1f">where is</text><text x="100" y="44" text-anchor="middle" style="font:700 14px var(--mono);fill:#2f54eb">app.lmsgov.live?</text></g>
+  <path d="M186 140 C 230 140, 240 140, 270 140" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-dasharray="7 7" class="dash"/><path d="M266 132l10 8-10 8" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(290,60)"><rect x="0" y="10" width="130" height="130" rx="14" fill="#ffec9e" stroke="#1b1b1f" stroke-width="3"/><rect x="10" y="0" width="130" height="130" rx="14" fill="#ffec9e" stroke="#1b1b1f" stroke-width="3"/><path d="M28 0v130" stroke="#1b1b1f" stroke-width="3"/>
+   <circle cx="65" cy="50" r="13" fill="#fff" stroke="#1b1b1f" stroke-width="3"/><circle cx="103" cy="50" r="13" fill="#fff" stroke="#1b1b1f" stroke-width="3"/><path d="M78 50h12" stroke="#1b1b1f" stroke-width="3"/><circle cx="66" cy="51" r="4" fill="#1b1b1f"/><circle cx="104" cy="51" r="4" fill="#1b1b1f"/><path d="M70 88q14 10 28 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+   <text x="84" y="166" text-anchor="middle" style="font:700 20px var(--hand);fill:#1b1b1f">DNS</text></g>
+  <g transform="translate(372,2)"><rect x="0" y="0" width="150" height="48" rx="18" fill="#cbf2df" stroke="#1b1b1f" stroke-width="2.5"/><path d="M24 48l-6 16 20-16" fill="#cbf2df" stroke="#1b1b1f" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 46h16" stroke="#cbf2df" stroke-width="4"/>
+   <text x="75" y="31" text-anchor="middle" style="font:700 15px var(--mono);fill:#1b1b1f">203.0.113.10!</text></g>
+  <path d="M446 140 C 480 140, 500 140, 530 140" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-dasharray="7 7" class="dash"/><path d="M526 132l10 8-10 8" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(548,62)"><rect x="0" y="0" width="120" height="40" rx="9" fill="#e9dcff" stroke="#1b1b1f" stroke-width="3"/><rect x="0" y="44" width="120" height="40" rx="9" fill="#e9dcff" stroke="#1b1b1f" stroke-width="3"/><rect x="0" y="88" width="120" height="40" rx="9" fill="#e9dcff" stroke="#1b1b1f" stroke-width="3"/>
+   <circle cx="20" cy="20" r="5" fill="#6bcb77" stroke="#1b1b1f" stroke-width="2"/><circle cx="20" cy="64" r="5" fill="#6bcb77" stroke="#1b1b1f" stroke-width="2"/><circle cx="20" cy="108" r="5" fill="#6bcb77" stroke="#1b1b1f" stroke-width="2"/>
+   <circle cx="66" cy="60" r="4" fill="#1b1b1f"/><circle cx="92" cy="60" r="4" fill="#1b1b1f"/><path d="M70 72q9 7 18 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+   <text x="60" y="160" text-anchor="middle" style="font:700 20px var(--hand);fill:#1b1b1f">our ALB</text></g>
+</svg></div>
+  <nav class="parts" aria-label="Parts">
+    <a href="#why"><i>01–07</i><b>DNS itself</b><span>names · zones · nameservers</span></a>
+    <a href="#cname"><i>08–12</i><b>Our setup</b><span>app.lmsgov.live → ALB</span></a>
+    <a href="#change"><i>13–15</i><b>Reference</b><span>changes · security</span></a>
+  </nav>
+</header>
+
+<!-- ============ PART 1 ============ -->
+<div class="part"><div class="part-k">Part 1 · DNS itself</div></div>
+
+<section class="ch" id="why">
+  <div class="ch-top"><span>01</span><span>Why DNS</span></div>
+  <h3>DNS turns a name into an address.</h3>
+  <p class="ch-q">Computers connect to numbers. People remember names.</p>
+  <figure class="fig">
+    <div class="flow" aria-label="app.lmsgov.live is translated by DNS into 203.0.113.10">
+      <div class="pill">app.lmsgov.live</div>
+      <div class="arrow"><svg width="80" height="12" viewBox="0 0 80 12" aria-hidden="true"><line class="dash" x1="2" y1="6" x2="70" y2="6" stroke="currentColor" stroke-width="1.5"/><path d="M68 1.5l7 4.5-7 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>DNS</div>
+      <div class="pill ip">203.0.113.10</div>
+    </div>
+    <figcaption>All IPs here are from 203.0.113.0/24, reserved for documentation.</figcaption>
+  </figure>
+  <ul class="pts">
+    <li>Networks deliver to <b>IP addresses</b>, not names.</li>
+    <li><span class="ab"><b>D</b>omain <b>N</b>ame <b>S</b>ystem</span>: the global lookup between the two.</li>
+    <li class="key">No server knows every name. The work is <b>split by ownership</b>.</li>
+  </ul>
+</section>
+
+<section class="ch" id="name">
+  <div class="ch-top"><span>02</span><span>Names</span></div>
+  <h3>A name is read right to left.</h3>
+  <p class="ch-q">From the most general part to the most specific.</p>
+  <figure class="fig">
+    <div class="anatomy" aria-label="app, lmsgov, live and the root dot">
+      <div class="p c-sub">app<i>subdomain</i></div><span class="dot">.</span>
+      <div class="p c-dom">lmsgov<i>domain</i></div><span class="dot">.</span>
+      <div class="p c-tld">live<i>TLD</i></div>
+      <div class="p c-root">.<i>root</i></div>
+    </div>
+  </figure>
+  <ul class="pts">
+    <li><b>Root</b> <code>.</code> is the top. Browsers hide it.</li>
+    <li><b>TLD</b>, <span class="ab"><b>T</b>op-<b>L</b>evel <b>D</b>omain</span>: <code>live</code>, <code>com</code>, <code>in</code>.</li>
+    <li><b>Domain</b> <code>lmsgov</code>: the part we register and pay for.</li>
+    <li><b>Subdomain</b> <code>app</code>: ours to create. Free, unlimited.</li>
+  </ul>
+  <div class="note cav"><i>Caveat</i><div>
+    <span>The right-to-left walk only happens when the answer <b>isn’t cached</b>.</span>
+    <div class="paths">
+      <div class="path-r"><span class="lab red">Not cached</span><code>.</code> → <code>live</code> → <code>lmsgov</code> → <code>app</code><small>full walk from the root</small></div>
+      <div class="path-r"><span class="lab amber">Partly cached</span><code>lmsgov</code> → <code>app</code><small>skips the levels it already knows</small></div>
+      <div class="path-r"><span class="lab green">Cached</span><b>answer straight from the cache</b><small>no walk at all (ch. 6–7)</small></div>
+    </div></div></div>
+
+  <h4>How the cache works</h4>
+  <p class="ch-q" style="margin-bottom:22px">Every lookup checks a chain of caches first. The first one that has a fresh answer wins.</p>
+  <div class="cchain" aria-label="Cache check order: browser, operating system, router, recursive resolver, then the full walk">
+    <div class="cbox" style="--cc:var(--blue)"><b>1 · Browser</b><span>Chrome, Firefox keep their own</span></div>
+    <div class="carr">miss →</div>
+    <div class="cbox" style="--cc:var(--violet)"><b>2 · Your OS</b><span>Windows, macOS, Linux</span></div>
+    <div class="carr">miss →</div>
+    <div class="cbox" style="--cc:var(--pink)"><b>3 · Router</b><span>many home and office routers</span></div>
+    <div class="carr">miss →</div>
+    <div class="cbox" style="--cc:var(--yellow)"><b>4 · Resolver</b><span>shared by everyone using it</span></div>
+    <div class="carr">miss →</div>
+    <div class="cbox" style="--cc:var(--mint)"><b>5 · Full walk</b><span>root → live → lmsgov</span></div>
+  </div>
+  <p class="hand" style="margin:6px 0 26px;transform:rotate(-1deg)">a hit at any step = stop right there ✓</p>
+
+  <h4 style="margin-top:28px">Each record has its own countdown</h4>
+  <div class="tw"><table>
+    <thead><tr><th>Cached in the resolver</th><th>TTL</th><th>So it’s re-asked…</th></tr></thead>
+    <tbody>
+      <tr><td><code>live.</code> NS</td><td class="v">days</td><td>rarely, so the root is almost always skipped</td></tr>
+      <tr><td><code>lmsgov.live</code> NS</td><td class="v">hours</td><td>a few times a day</td></tr>
+      <tr><td><code>app.lmsgov.live</code> CNAME</td><td class="v">300 s</td><td>every 5 minutes</td></tr>
+      <tr><td>ALB name A records</td><td class="v">60 s</td><td>every minute, so new ALB IPs spread fast</td></tr>
+    </tbody></table></div>
+  <ul class="pts">
+    <li>A cached answer is stored with its <b>TTL</b>, which counts down every second.</li>
+    <li>At <b>0</b> it’s thrown away. The next lookup goes one level further up.</li>
+    <li>Different TTLs expire at different times, which is why lookups are often <b>partly cached</b>.</li>
+    <li>“Does not exist” is cached too (<b>negative caching</b>).</li>
+    <li class="key">A cache only knows what it was told <b>before</b> your change. That’s why changes take time.</li>
+  </ul>
+
+  <h4>Clearing your own caches</h4>
+  <div class="code"><span class="lang">your machine</span><button type="button">Copy</button><pre><span class="cm"># Windows</span>
+ipconfig /flushdns
+<span class="cm"># macOS</span>
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+<span class="cm"># Linux (systemd-resolved)</span>
+resolvectl flush-caches
+<span class="cm"># Chrome: open chrome://net-internals/#dns and press "Clear host cache"</span></pre></div>
+  <div class="note"><i>Remember</i><span>You can clear <b>your</b> caches. You can’t clear the resolver everyone else uses. For them, only waiting out the TTL works.</span></div>
+</section>
+
+<section class="ch" id="zones">
+  <div class="ch-top"><span>03</span><span>Zones</span></div>
+  <h3>Only a zone’s owner can change its records.</h3>
+  <p class="ch-q">Who can edit what, and why we never touch AWS’s records.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 880 400" role="img" aria-label="Our lmsgov.live zone sits under .live; AWS's amazonaws.com zone sits under .com. Our app record points to AWS's record by CNAME.">
+      <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>
+      <rect x="6" y="6" width="868" height="388" rx="16" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      <text x="26" y="32" class="s-k">ROOT ZONE · ROOT OPERATORS</text>
+      <rect x="26" y="48" width="402" height="326" rx="12" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      <text x="44" y="74" class="s-k" style="fill:var(--tld)">.LIVE ZONE · REGISTRY</text>
+      <rect x="44" y="90" width="366" height="266" rx="10" fill="var(--blue)" stroke="var(--acc)" />
+      <text x="62" y="118" class="s-t" style="fill:var(--acc)">lmsgov.live · ours</text>
+      <text x="62" y="138" class="s-s">at our DNS host: GoDaddy or Route 53</text>
+      <rect x="62" y="156" width="330" height="36" rx="7" class="s-box" /><text x="76" y="179" class="s-c">app  CNAME  → AWS’s name</text>
+      <rect x="62" y="200" width="330" height="36" rx="7" class="s-box"/><text x="76" y="223" class="s-c" style="fill:var(--mute)">@  NS  ns57.domaincontrol.com</text>
+      <rect x="62" y="244" width="330" height="36" rx="7" class="s-box"/><text x="76" y="267" class="s-c" style="fill:var(--mute)">@  MX  our mail server</text>
+      <text x="62" y="324" class="s-t">Only we can change these.</text>
+      <rect x="452" y="48" width="402" height="326" rx="12" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      <text x="470" y="74" class="s-k" style="fill:var(--tld)">.COM ZONE · REGISTRY</text>
+      <rect x="470" y="90" width="366" height="266" rx="10" fill="var(--mint)" stroke="var(--good)" />
+      <text x="488" y="118" class="s-t" style="fill:var(--good)">amazonaws.com · AWS’s</text>
+      <text x="488" y="138" class="s-s">we can read it, never edit it</text>
+      <rect x="488" y="156" width="330" height="36" rx="7" class="s-box" /><text x="502" y="179" class="s-c">stag-alb-app-…elb  A  203.0.113.10</text>
+      <rect x="488" y="200" width="330" height="36" rx="7" class="s-box" /><text x="502" y="223" class="s-c">stag-alb-app-…elb  A  203.0.113.24</text>
+      <text x="488" y="324" class="s-t">Only AWS can change these.</text>
+      <path d="M392 174 H482" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#m1)"/>
+      <text x="437" y="165" text-anchor="middle" style="fill:var(--acc);font:400 10.5px var(--mono);letter-spacing:.08em">CNAME</text>
+    </svg>
+    <figcaption>Each box is a separate zone on separate servers.</figcaption>
+  </figure>
+  <ul class="pts">
+    <li>The name tree is split into <b>zones</b>. Each has <b>one owner</b>.</li>
+    <li>We own <code>lmsgov.live</code>. AWS owns <code>amazonaws.com</code>.</li>
+    <li class="key">The ALB’s IPs live in AWS’s zone. We <b>can’t</b> edit them, and don’t need to.</li>
+  </ul>
+  <div class="cells">
+    <div><span class="k">Registry</span><h5>Runs .live</h5><p>We never deal with it.</p></div>
+    <div><span class="k">Registrar · GoDaddy</span><h5>Rents us the name</h5><p>Sets which nameservers are ours.</p></div>
+    <div class="hl"><span class="k">DNS host</span><h5>Holds our records</h5><p>GoDaddy DNS or Route 53. Where we edit.</p></div>
+  </div>
+</section>
+
+<section class="ch" id="ns">
+  <div class="ch-top"><span>04</span><span>Nameservers</span></div>
+  <h3>Nameservers hold zones. NS records point to them.</h3>
+  <p class="ch-q">How the world finds our zone.</p>
+  <div class="cells" style="--n:2;margin-top:0">
+    <div><span class="k">Asks for you</span><h5>Recursive resolver</h5><p>ISP, office or 8.8.8.8. Owns nothing. Finds answers, caches them.</p></div>
+    <div class="hl"><span class="k">Holds a zone</span><h5>Authoritative nameserver</h5><p>Stores a zone. Its answer is final. “Our nameserver” means this.</p></div>
+  </div>
+  <figure class="fig">
+    <svg viewBox="0 0 880 236" role="img" aria-label="The .live zone holds NS records pointing to our nameserver; our nameserver holds a matching NS list and our records">
+      <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <rect x="6" y="14" width="372" height="206" rx="12" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      <text x="26" y="42" class="s-k" style="fill:var(--tld)">1 · IN .LIVE · THE DELEGATION</text>
+      <rect x="26" y="60" width="332" height="36" rx="7" class="s-box"/><text x="40" y="83" class="s-c">lmsgov.live  NS  ns57.domaincontrol.com</text>
+      <rect x="26" y="104" width="332" height="36" rx="7" class="s-box"/><text x="40" y="127" class="s-c">lmsgov.live  NS  ns58.domaincontrol.com</text>
+      <text x="26" y="184" class="s-t">Set by us at the registrar</text>
+      <path d="M384 117 H490" stroke="var(--text)" stroke-width="1.2" marker-end="url(#m2)"/>
+      <text x="437" y="106" text-anchor="middle" class="s-s">ask them</text>
+      <rect x="498" y="14" width="376" height="206" rx="12" fill="var(--blue)" stroke="var(--acc)" />
+      <text x="518" y="42" class="s-k" style="fill:var(--acc)">2 · IN OUR ZONE · OUR NAMESERVER</text>
+      <rect x="518" y="60" width="336" height="36" rx="7" class="s-box"/><text x="532" y="83" class="s-c" style="fill:var(--mute)">lmsgov.live  NS  ns57.domaincontrol.com</text>
+      <rect x="518" y="104" width="336" height="36" rx="7" class="s-box" /><text x="532" y="127" class="s-c">app  CNAME  stag-alb-app-…elb…</text>
+      <text x="518" y="184" class="s-t">The real records + a matching NS list</text>
+    </svg>
+    <figcaption>GoDaddy: nsXX.domaincontrol.com · Route 53: four, like ns-512.awsdns-00.net</figcaption>
+  </figure>
+  <ul class="pts">
+    <li><b>NS</b>, <span class="ab"><b>N</b>ame <b>S</b>erver</span>: which servers hold this zone.</li>
+    <li>In <code>.live</code> it’s the <b>delegation</b>: how anyone finds us.</li>
+    <li>Always <b>2+ nameservers</b>, so one failure isn’t an outage.</li>
+    <li class="key"><b>Change NS at the registrar = move the whole zone.</b></li>
+  </ul>
+  <div class="code" style="margin-top:32px"><span class="lang">bash</span><button type="button">Copy</button><pre>dig NS lmsgov.live +short
+<span class="cm">ns57.domaincontrol.com.   # GoDaddy DNS</span>
+<span class="cm">ns58.domaincontrol.com.</span></pre></div>
+  <div class="note"><i>Mistake</i><span>Editing GoDaddy’s panel while NS points to Route 53 changes nothing. Run <code>dig NS</code> first.</span></div>
+</section>
+
+<section class="ch" id="records">
+  <div class="ch-top"><span>05</span><span>Records</span></div>
+  <h3>Every record is five fields.</h3>
+  <p class="ch-q">And the type names decode themselves.</p>
+  <figure class="fig">
+    <div class="recline">
+      <div class="f k"><span>app.lmsgov.live.</span><i>Name</i></div>
+      <div class="f"><span>300</span><i>TTL</i></div>
+      <div class="f"><span>IN</span><i>Class</i></div>
+      <div class="f k"><span>CNAME</span><i>Type</i></div>
+      <div class="f k"><span>stag-alb-app-…amazonaws.com.</span><i>Value</i></div>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <thead><tr><th>Type</th><th>Stands for</th><th>Maps to</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td class="t">A</td><td><span class="ab"><b>A</b>ddress</span></td><td>IPv4</td><td class="v">203.0.113.10</td></tr>
+      <tr><td class="t">AAAA</td><td><span class="ab"><b>A</b>ddress ×4</span></td><td>IPv6</td><td class="v">2001:db8::10</td></tr>
+      <tr><td class="t">CNAME</td><td><span class="ab"><b>C</b>anonical <b>NAME</b></span></td><td>another name</td><td class="v">lb.example.net.</td></tr>
+      <tr><td class="t">NS</td><td><span class="ab"><b>N</b>ame <b>S</b>erver</span></td><td>zone’s servers</td><td class="v">ns57.domaincontrol.com.</td></tr>
+      <tr><td class="t">SOA</td><td><span class="ab"><b>S</b>tart <b>O</b>f <b>A</b>uthority</span></td><td>zone settings</td><td class="v">serial, timers</td></tr>
+      <tr><td class="t">MX</td><td><span class="ab"><b>M</b>ail e<b>X</b>changer</span></td><td>mail servers</td><td class="v">10 mail.example.com.</td></tr>
+      <tr><td class="t">TXT</td><td><span class="ab"><b>T</b>e<b>XT</b></span></td><td>verification</td><td class="v">"v=spf1 -all"</td></tr>
+      <tr><td class="t">PTR</td><td><span class="ab"><b>P</b>oin<b>T</b>e<b>R</b></span></td><td>IP → name</td><td class="v">…in-addr.arpa</td></tr>
+      <tr><td class="t">CAA</td><td><span class="ab"><b>C</b>ert. <b>A</b>uthority <b>A</b>uthorization</span></td><td>allowed CAs</td><td class="v">0 issue "amazon.com"</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="ch" id="lookup">
+  <div class="ch-top"><span>06</span><span>Lookup</span></div>
+  <h3>The resolver walks down the tree, then remembers.</h3>
+  <p class="ch-q">Step through a real lookup for app.lmsgov.live.</p>
+  <div class="comic-wrap"><div class="comic"><div class="cp"><span class="lab blue">Query</span><div class="bub" style="--bubc:#fff">Resolver, where’s <code>app.lmsgov.live</code>?</div><div class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="11" fill="#d6e4ff" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="17" cy="21" r="3" fill="#1b1b1f"/><circle cx="31" cy="21" r="3" fill="#1b1b1f"/><path d="M17 30q7 6 14 0" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/><path d="M10 43v3M38 43v3" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/></svg><div>Browser<small>your laptop</small></div></div></div><div class="cp"><span class="lab amber">Referral</span><div class="bub" style="--bubc:#fff">Not mine! Ask the <code>.live</code> servers.</div><div class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="11" fill="#ecebe7" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="17" cy="21" r="3" fill="#1b1b1f"/><circle cx="31" cy="21" r="3" fill="#1b1b1f"/><path d="M18 31h12" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/><path d="M10 43v3M38 43v3" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/></svg><div>Root server<small>top of the tree</small></div></div></div><div class="cp"><span class="lab amber">Referral</span><div class="bub" style="--bubc:#fff">lmsgov.live lives at <code>ns57.domaincontrol.com</code>.</div><div class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="11" fill="#cbf2df" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="17" cy="21" r="3" fill="#1b1b1f"/><circle cx="31" cy="21" r="3" fill="#1b1b1f"/><path d="M18 31h12" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/><path d="M10 43v3M38 43v3" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/></svg><div>.live server<small>the registry</small></div></div></div><div class="cp"><span class="lab green">Answer</span><div class="bub" style="--bubc:#e9dcff">Mine! <b>app</b> is a CNAME to AWS’s name.</div><div class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="11" fill="#e9dcff" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="17" cy="21" r="3" fill="#1b1b1f"/><circle cx="31" cy="21" r="3" fill="#1b1b1f"/><path d="M17 30q7 6 14 0" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/><path d="M10 43v3M38 43v3" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/></svg><div>Our nameserver<small>GoDaddy or Route 53</small></div></div></div><div class="cp"><span class="lab green">Answer</span><div class="bub" style="--bubc:#ffdcbf">That’s mine: <code>203.0.113.10</code> and <code>.24</code></div><div class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="11" fill="#ffdcbf" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="17" cy="21" r="3" fill="#1b1b1f"/><circle cx="31" cy="21" r="3" fill="#1b1b1f"/><path d="M17 30q7 6 14 0" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/><path d="M10 43v3M38 43v3" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/></svg><div>AWS nameserver<small>amazonaws.com</small></div></div></div><div class="cp"><span class="lab ">Done</span><div class="bub" style="--bubc:#ffec9e">Got it! I’ll remember for 60 seconds.</div><div class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="5" width="42" height="38" rx="11" fill="#ffec9e" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="17" cy="21" r="3" fill="#1b1b1f"/><circle cx="31" cy="21" r="3" fill="#1b1b1f"/><circle cx="24" cy="31" r="3" fill="#1b1b1f"/><path d="M10 43v3M38 43v3" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/></svg><div>Resolver<small>8.8.8.8</small></div></div></div></div></div>
+  <h4 style="margin-top:8px">Now step through it yourself</h4>
+  <figure class="fig" style="padding:14px;margin-bottom:0">
+    <svg id="sim" viewBox="0 0 960 400" role="img" aria-label="Animated DNS lookup between the browser, the resolver, the root, .live, our nameserver, AWS and the load balancer"></svg>
+  </figure>
+  <div class="controls">
+    <button class="btn" id="prev" type="button">Back</button>
+    <button class="btn primary" id="next" type="button">Next hop</button>
+    <button class="btn" id="play" type="button">Play</button>
+    <button class="btn" id="reset" type="button">Reset</button>
+    <div class="seg" role="group" aria-label="Cache state"><button type="button" id="cold" aria-pressed="true">Empty cache</button><button type="button" id="warm" aria-pressed="false">Warm cache</button></div>
+  </div>
+  <div class="readout">
+    <div class="panel"><div class="step-meta"><span id="stepTag" class="lab">Ready</span><span id="stepNo">Step 0</span></div><div class="msg" id="stepMsg"></div><p class="why" id="stepWhy"></p><div class="track" id="track"></div></div>
+    <div class="panel cache"><span class="lab">Resolver cache</span><ul id="cache"></ul></div>
+  </div>
+  <ul class="pts">
+    <li><span class="lab amber">Referral</span> a parent zone says “ask them” (its NS records).</li>
+    <li><span class="lab green">Answer</span> the zone’s own nameserver replies.</li>
+    <li class="key">Our answer is a <b>CNAME</b>, so the lookup restarts at AWS.</li>
+  </ul>
+</section>
+
+<section class="ch" id="ttl">
+  <div class="ch-top"><span>07</span><span>TTL</span></div>
+  <h3>Old answers live until their TTL runs out.</h3>
+  <p class="ch-q">Why a change isn’t instant for everyone.</p>
+  <div class="panel" style="margin-bottom:44px">
+    <div class="controls" style="margin:0"><span class="small" style="font:400 11px var(--mono);letter-spacing:.08em;color:var(--mute)">TTL</span>
+      <div class="seg" role="group" aria-label="TTL value" id="ttlSeg" style="margin-left:0">
+        <button type="button" data-ttl="60" aria-pressed="false">60 s</button><button type="button" data-ttl="300" aria-pressed="true">5 min</button><button type="button" data-ttl="3600" aria-pressed="false">1 h</button><button type="button" data-ttl="86400" aria-pressed="false">1 day</button></div></div>
+    <div class="ttl-bar"><div class="ttl-old" id="ttlOld">old answer</div><div class="ttl-new">new answer</div></div>
+    <div style="display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--mute)"><span>change made</span><span id="ttlEnd">+5 min</span></div>
+    <p style="margin:18px 0 0">Longest wait: <span class="big" id="ttlBig">5 minutes</span></p>
+    <p style="margin:4px 0 0;font-size:14px;color:var(--mute)" id="ttlNote"></p>
+  </div>
+  <ul class="pts">
+    <li><span class="ab"><b>T</b>ime <b>T</b>o <b>L</b>ive</span>: how long resolvers reuse an answer.</li>
+    <li>“Not found” is cached too.</li>
+    <li class="key"><b>Lower the TTL a day before</b> a planned change.</li>
+  </ul>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<div class="part"><div class="part-k">Part 2 · Our setup</div></div>
+
+<section class="ch" id="cname">
+  <div class="ch-top"><span>08</span><span>CNAME</span></div>
+  <h3>A CNAME needs its name to itself.</h3>
+  <p class="ch-q">Why it works on app.lmsgov.live but not lmsgov.live.</p>
+  <div class="slots">
+    <div class="slot" style="background:var(--mint)"><div class="nm c-sub">app.lmsgov.live <span class="hand" style="font-size:18px">← ours!</span></div><div class="row empty">no other records</div><div class="row ok">CNAME → stag-alb-app-…</div><div class="vd ok"><b>✓</b> Free name. Ours.</div></div>
+    <div class="slot"><div class="nm c-dom">lmsgov.live</div><div class="row">NS <small>required</small></div><div class="row">SOA <small>required</small></div><div class="row bad">CNAME → …</div><div class="vd bad"><b>✗</b> Clashes with NS + SOA.</div></div>
+    <div class="slot"><div class="nm c-dom">lmsgov.live</div><div class="row">NS <small>required</small></div><div class="row">SOA <small>required</small></div><div class="row ok">A (Alias) → ALB</div><div class="vd ok"><b>✓</b> Alias answers with A records.</div></div>
+  </div>
+  <ul class="pts">
+    <li><span class="ab"><b>C</b>anonical <b>NAME</b></span>: “for every question, ask that name instead.”</li>
+    <li>The root always has <b>NS + SOA</b>, so <b>no CNAME there</b>.</li>
+    <li>Root workaround: <b>Alias</b> (Route 53), ALIAS or <span class="ab"><b>A</b>NAME</span> (others).</li>
+    <li class="key">GoDaddy DNS has <b>no Alias</b> to an AWS load balancer.</li>
+  </ul>
+</section>
+
+<section class="ch" id="alb">
+  <div class="ch-top"><span>09</span><span>Our ALB</span></div>
+  <h3>Point at the ALB’s name. Never copy its IP.</h3>
+  <p class="ch-q">stag-alb-app · ap-south-1 · two Availability Zones.</p>
+  <div class="panel" style="margin-bottom:24px">
+    <div class="alb">
+      <div>
+        <div class="client ok"><div class="h"><span>Uses our CNAME</span><span class="st">WORKS</span></div><div class="r" id="cAr"></div></div>
+        <div class="client ok" id="cB"><div class="h"><span>Uses a copied IP</span><span class="st" id="cBst">WORKS</span></div><div class="r">A → 203.0.113.10, hard-coded</div></div>
+      </div>
+      <div class="lb"><div class="h"><span>stag-alb-app</span><small>AWS managed</small></div><div class="nodes" id="nodes"></div></div>
+    </div>
+    <div class="controls" style="margin-bottom:6px"><button class="btn primary" type="button" id="evReplace">AWS replaces a node</button><button class="btn" type="button" id="evScale">AWS adds a node</button><button class="btn" type="button" id="evReset">Reset</button></div>
+    <div class="log" id="log" aria-live="polite">Both work today.</div>
+  </div>
+  <ul class="pts">
+    <li>An <span class="ab"><b>A</b>pplication <b>L</b>oad <b>B</b>alancer</span> is a fleet of nodes AWS replaces.</li>
+    <li class="key">Its IPs <b>change</b>. Only the name follows them.</li>
+  </ul>
+  <h4>The one record we add <span class="hand">that’s it, really</span></h4>
+  <div class="tw"><table>
+    <thead><tr><th>Type</th><th>Name</th><th>Value</th><th>TTL</th></tr></thead>
+    <tbody><tr><td class="t" style="color:var(--acc)">CNAME</td><td><code>app</code></td><td><code>stag-alb-app-122628992.ap-south-1.elb.amazonaws.com</code></td><td class="v">300</td></tr></tbody>
+  </table></div>
+  <h4>Why the console says “(A Record)”</h4>
+  <figure class="fig">
+    <svg viewBox="0 0 880 150" role="img" aria-label="We create a CNAME; AWS publishes A records on its name; those resolve to the live IPs">
+      <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+      <rect x="6" y="10" width="250" height="128" rx="12" fill="var(--blue)" stroke="var(--acc)" />
+      <text x="24" y="38" class="s-k" style="fill:var(--acc)">WE CREATE</text><text x="24" y="76" class="s-t">app.lmsgov.live</text><text x="24" y="102" style="fill:var(--acc);font:400 13px var(--mono)">CNAME</text>
+      <path d="M262 74 H326" stroke="var(--mute)" stroke-width="1.2" marker-end="url(#m3)"/>
+      <rect x="334" y="10" width="326" height="128" rx="12" class="s-box"/>
+      <text x="352" y="38" class="s-k">AWS PUBLISHES</text><text x="352" y="70" class="s-c">stag-alb-app-122628992</text><text x="352" y="88" class="s-c">.ap-south-1.elb.amazonaws.com</text><text x="352" y="118" style="fill:var(--good);font:400 12.5px var(--mono)">A  ← the “(A Record)” label</text>
+      <path d="M666 74 H730" stroke="var(--mute)" stroke-width="1.2" marker-end="url(#m3)"/>
+      <rect x="738" y="10" width="136" height="128" rx="12" fill="none" stroke="var(--good)" />
+      <text x="754" y="38" class="s-k">LIVE IPS</text><text x="754" y="74" class="s-c" style="fill:var(--good)">203.0.113.10</text><text x="754" y="96" class="s-c" style="fill:var(--good)">203.0.113.24</text><text x="754" y="124" class="s-s">change anytime</text>
+    </svg>
+  </figure>
+  <ul class="pts">
+    <li>It describes <b>AWS’s name</b>, which AWS answers with A records.</li>
+    <li class="key">Our record stays a <b>CNAME</b>.</li>
+    <li><code>ZP97RAFLXTNZK</code> is the ALB’s zone ID, not our domain’s.</li>
+  </ul>
+</section>
+
+<section class="ch" id="choose">
+  <div class="ch-top"><span>10</span><span>Which record</span></div>
+  <h3>Pick the record by what you’re pointing.</h3>
+  <p class="ch-q">Choose a case.</p>
+  <div class="chooser">
+    <div class="opts" id="opts">
+      <button type="button" class="opt" data-k="sub" aria-pressed="true">A subdomain <span>app.lmsgov.live</span></button>
+      <button type="button" class="opt" data-k="r53" aria-pressed="false">Root on Route 53 <span>lmsgov.live</span></button>
+      <button type="button" class="opt" data-k="other" aria-pressed="false">Root on GoDaddy <span>lmsgov.live</span></button>
+      <button type="button" class="opt" data-k="fixed" aria-pressed="false">Fixed IPs needed <span>allowlist</span></button>
+    </div>
+    <div class="abox" id="ans" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="ch" id="tls">
+  <div class="ch-top"><span>11</span><span>HTTPS</span></div>
+  <h3>AWS renews the certificate. We keep the proof record.</h3>
+  <p class="ch-q">Getting HTTPS on a name that points at AWS.</p>
+  <ol class="steps">
+    <li><div><b>Browser names the site</b><span><code>app.lmsgov.live</code>, sent as <span class="ab"><b>S</b>erver <b>N</b>ame <b>I</b>ndication</span>.</span></div></li>
+    <li><div><b>ALB picks a certificate</b><span>The one matching that name, else the default.</span></div></li>
+    <li><div><b>Browser checks it</b><span>Name listed? In date? Trusted signer?</span></div></li>
+  </ol>
+  <div class="note" style="margin:0 0 44px"><i>Trap</i><span>The cert must list <b>our</b> name, not AWS’s. Ours covers only <code>lmsgov.live</code>. Request <code>lmsgov.live</code> + <code>*.lmsgov.live</code>.</span></div>
+  <h4>Two CNAMEs, two jobs</h4>
+  <div class="slots" style="--n:2">
+    <div class="slot"><div class="nm">Traffic</div><div class="row ok">app → stag-alb-app-…amazonaws.com</div><div class="vd">Sends visitors to the ALB.</div></div>
+    <div class="slot"><div class="nm">Validation</div><div class="row ok">_3f2a….app → _9c1d….acm-validations.aws.</div><div class="vd">Proves we own the name. <b style="color:var(--hi)">Never delete.</b></div></div>
+  </div>
+  <h4>Issue it with <span class="ab"><b>A</b>WS <b>C</b>ertificate <b>M</b>anager</span></h4>
+  <ol class="steps">
+    <li><div><b>Request in ap-south-1</b><span>Same region as the ALB. DNS validation.</span></div></li>
+    <li><div><b>Copy the validation CNAME</b><span>Name + value from ACM.</span></div></li>
+    <li><div><b>Add it at our DNS host</b><span>Route 53: one click. GoDaddy: paste only the part before <code>.lmsgov.live</code>.</span></div></li>
+    <li><div><b>Wait for “Issued”</b><span>Usually minutes.</span></div></li>
+    <li><div><b>Attach to HTTPS:443</b><span>Plus an HTTP:80 → 443 redirect.</span></div></li>
+  </ol>
+  <h4>Who maintains it</h4>
+  <div class="cells" style="--n:2;margin-top:0">
+    <div class="hl-g"><span class="k" style="color:var(--good)">AWS</span><ul><li>Signs the certificate</li><li>Guards the private key</li><li>Renews before expiry</li><li>Swaps it onto the ALB</li></ul></div>
+    <div class="hl"><span class="k" style="color:var(--acc)">Us</span><ul><li>Request the right names</li><li>Keep the validation CNAME</li><li>Keep the cert attached</li><li>Renew imported certs ourselves</li></ul></div>
+  </div>
+</section>
+
+<section class="ch" id="verify">
+  <div class="ch-top"><span>12</span><span>Debug</span></div>
+  <h3>Test layer by layer. Stop at the first failure.</h3>
+  <p class="ch-q">Work outwards from our nameserver.</p>
+  <ol class="steps">
+    <li><div><b>Our nameserver</b><span><code>dig @ns57.domaincontrol.com app.lmsgov.live</code></span></div></li>
+    <li><div><b>A public resolver</b><span><code>dig @8.8.8.8 app.lmsgov.live</code>. Different = still cached.</span></div></li>
+    <li><div><b>HTTP</b><span><code>curl -I http://app.lmsgov.live</code>. Timeout = listener or security group.</span></div></li>
+    <li><div><b>HTTPS</b><span><code>curl -I https://app.lmsgov.live</code>. Cert error = chapter 11.</span></div></li>
+  </ol>
+  <div class="code"><span class="lang">bash · toolkit</span><button type="button">Copy</button><pre>dig NS lmsgov.live +short          <span class="cm"># who runs the zone</span>
+dig +trace app.lmsgov.live         <span class="cm"># full walk from the root</span>
+openssl s_client -connect app.lmsgov.live:443 -servername app.lmsgov.live &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -noout -subject -dates -ext subjectAltName</pre></div>
+  <div class="tw"><table>
+    <thead><tr><th>dig says</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="t" style="color:var(--good)">NOERROR</td><td>Worked. Empty answer = no record of that type.</td></tr>
+      <tr><td class="t" style="color:var(--bad)">NXDOMAIN</td><td><span class="ab"><b>N</b>on-e<b>X</b>istent <b>DOMAIN</b></span>.</td></tr>
+      <tr><td class="t" style="color:var(--bad)">SERVFAIL</td><td>No valid answer. Often broken NS or DNSSEC.</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<div class="part"><div class="part-k">Part 3 · Reference</div></div>
+
+<section class="ch" id="change">
+  <div class="ch-top"><span>13</span><span>Changes</span></div>
+  <h3>Lower the TTL, change, verify, raise it again.</h3>
+  <p class="ch-q">Changing a record, or moving DNS hosts.</p>
+  <h4 style="margin-top:0">Change a record</h4>
+  <ol class="steps">
+    <li><div><b>Lower the TTL</b><span>Wait out the old one.</span></div></li>
+    <li><div><b>Change and verify</b><span>At our nameserver directly.</span></div></li>
+    <li><div><b>Keep the old target up</b><span>Until traffic drains.</span></div></li>
+    <li><div><b>Raise the TTL</b></div></li>
+  </ol>
+  <h4>Move GoDaddy DNS → Route 53</h4>
+  <ol class="steps">
+    <li><div><b>Create the Route 53 zone</b><span>Note its four nameservers.</span></div></li>
+    <li><div><b>Copy every record</b><span>Including MX, TXT and ACM validation CNAMEs.</span></div></li>
+    <li><div><b>Switch NS at GoDaddy</b><span>The chapter 4 switch.</span></div></li>
+    <li><div><b>Keep the old zone a few days</b><span>Until cached NS records expire.</span></div></li>
+  </ol>
+</section>
+
+<section class="ch" id="security">
+  <div class="ch-top"><span>14</span><span>Security</span></div>
+  <h3>Delete the record when you delete the resource.</h3>
+  <p class="ch-q">What goes wrong, and the fix.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Risk</th><th>What happens</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td style="color:var(--hi)">Subdomain takeover</td><td>A CNAME points at a deleted resource someone claims.</td><td>Delete the record too.</td></tr>
+      <tr><td style="color:var(--hi)">Registrar hijack</td><td>Someone changes our NS.</td><td>MFA + registrar lock.</td></tr>
+      <tr><td style="color:var(--hi)">Cache poisoning</td><td>A resolver accepts a forged answer.</td><td>DNSSEC validation.</td></tr>
+      <tr><td style="color:var(--hi)">Public cert logs</td><td>crt.sh lists every subdomain we certify.</td><td>Assume every name is public.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="ch" id="glossary">
+  <div class="ch-top"><span>15</span><span>Glossary</span></div>
+  <h3>Every acronym, decoded.</h3>
+  <p class="ch-q">And every question you asked, with where it’s answered.</p>
+  <div class="gloss">
+    <div><div class="w">DNS</div><span class="ab"><b>D</b>omain <b>N</b>ame <b>S</b>ystem</span></div>
+    <div><div class="w">TLD</div><span class="ab"><b>T</b>op-<b>L</b>evel <b>D</b>omain</span></div>
+    <div><div class="w">NS</div><span class="ab"><b>N</b>ame <b>S</b>erver</span></div>
+    <div><div class="w">SOA</div><span class="ab"><b>S</b>tart <b>O</b>f <b>A</b>uthority</span></div>
+    <div><div class="w">CNAME</div><span class="ab"><b>C</b>anonical <b>NAME</b></span></div>
+    <div><div class="w">ANAME</div><span class="ab"><b>A</b>lias <b>NAME</b></span></div>
+    <div><div class="w">TTL</div><span class="ab"><b>T</b>ime <b>T</b>o <b>L</b>ive</span></div>
+    <div><div class="w">ALB</div><span class="ab"><b>A</b>pplication <b>L</b>oad <b>B</b>alancer</span></div>
+    <div><div class="w">TLS</div><span class="ab"><b>T</b>ransport <b>L</b>ayer <b>S</b>ecurity</span></div>
+    <div><div class="w">SNI</div><span class="ab"><b>S</b>erver <b>N</b>ame <b>I</b>ndication</span></div>
+    <div><div class="w">ACM</div><span class="ab"><b>A</b>WS <b>C</b>ertificate <b>M</b>anager</span></div>
+    <div><div class="w">dig</div><span class="ab"><b>D</b>omain <b>I</b>nformation <b>G</b>roper</span></div>
+  </div>
+  <div class="qa">
+    <a href="#alb"><b>Can I map the ELB name to an IP?</b><span>No. Its IPs change.</span><i>09</i></a>
+    <a href="#cname"><b>Does CNAME only work on subdomains?</b><span>Not on the root, or beside other records.</span><i>08</i></a>
+    <a href="#alb"><b>Can a CNAME route app to the ALB?</b><span>Yes. One record.</span><i>09</i></a>
+    <a href="#ns"><b>What are nameservers and NS?</b><span>Servers holding a zone; the record naming them.</span><i>04</i></a>
+    <a href="#zones"><b>Who can change a record?</b><span>Only the zone’s owner.</span><i>03</i></a>
+    <a href="#alb"><b>Why “(A Record)” in the console?</b><span>It describes AWS’s name.</span><i>09</i></a>
+    <a href="#lookup"><b>Who turns the CNAME into an IP?</b><span>The resolver.</span><i>06</i></a>
+    <a href="#tls"><b>Who maintains the certificate?</b><span>AWS renews; we keep the proof record.</span><i>11</i></a>
+  </div>
+  <footer>Made for the team ✏️ Spot something wrong? Tell me and I’ll fix it.<br>Example IPs: 203.0.113.0/24 · Domain assumed: lmsgov.live</footer>
+</section>
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Trace a domain" aria-hidden="true">
+  <div class="dr-head"><b>Trace a domain</b><button class="btn" id="closeTrace" type="button">Close</button></div>
+  <div class="dr-body">
+    <form id="trForm"><label for="trIn">Watch the resolver search a name, right to left.</label>
+      <div class="tr-row"><input id="trIn" value="app.lmsgov.live" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="btn primary" type="submit">Trace</button></div></form>
+    <div class="tr-ex">try <button type="button" data-d="app.lmsgov.live">app.lmsgov.live</button><button type="button" data-d="lmsgov.live">lmsgov.live</button><button type="button" data-d="api.lmsgov.live">api.lmsgov.live</button><button type="button" data-d="www.example.com">www.example.com</button></div>
+    <div class="seg" role="group" aria-label="Our DNS host"><button type="button" id="hGd" aria-pressed="true">DNS on GoDaddy</button><button type="button" id="hR53" aria-pressed="false">on Route 53</button></div>
+    <div class="tr-name" id="trName" aria-live="polite"></div>
+    <div class="tr-alias" id="trAlias"></div>
+    <ol class="tr-steps" id="trSteps"></ol>
+    <p style="margin-top:16px;font:400 11.5px/1.6 var(--mono);color:var(--mute)">Simulated. Other domains get example answers. Real path: dig +trace &lt;name&gt;</p>
+  </div>
+</aside>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ALB='stag-alb-app-122628992.ap-south-1.elb.amazonaws.com';
+function el(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
+
+/* ---------- lookup simulator ---------- */
+const W=214,H=58;
+const N={browser:{x:120,y:110,t:'Your browser',s:'types app.lmsgov.live'},alb:{x:120,y:330,t:'stag-alb-app',s:'our load balancer'},
+ resolver:{x:420,y:220,t:'Recursive resolver',s:'ISP, office or 8.8.8.8'},root:{x:810,y:45,t:'Root server',s:'knows who runs .live'},
+ tld:{x:810,y:148,t:'.live server',s:'holds our NS (delegation)'},auth:{x:810,y:251,t:'Our nameserver',s:'GoDaddy or Route 53'},aws:{x:810,y:354,t:'AWS nameserver',s:'amazonaws.com zone'}};
+const E=[['browser','resolver'],['resolver','root'],['resolver','tld'],['resolver','auth'],['resolver','aws'],['browser','alb']];
+const key=(a,b)=>[a,b].sort().join('-');
+const svg=$('sim'),edges={},nodes={};
+E.forEach(([a,b])=>{const l=el('line',{x1:N[a].x,y1:N[a].y,x2:N[b].x,y2:N[b].y,class:'sim-edge'});svg.appendChild(l);edges[key(a,b)]=l;});
+for(const k in N){const n=N[k],g=el('g',{class:'sim-node'});g.appendChild(el('rect',{x:n.x-W/2,y:n.y-H/2,width:W,height:H,rx:12}));
+ g.appendChild(el('text',{x:n.x,y:n.y-4,'text-anchor':'middle',class:'s-t'},n.t));g.appendChild(el('text',{x:n.x,y:n.y+15,'text-anchor':'middle',class:'s-s'},n.s));svg.appendChild(g);nodes[k]=g;}
+const dot=el('circle',{r:7,class:'packet',cx:-50,cy:-50});svg.appendChild(dot);
+const COLD=[
+ {f:'browser',t:'resolver',k:'Query',m:'A? app.lmsgov.live',w:'Nothing cached on this computer, so it asks the resolver for the final answer.'},
+ {f:'resolver',t:'root',k:'Query',m:'A? app.lmsgov.live',w:'The resolver has nothing cached either, so it starts at the top of the tree.'},
+ {f:'root',t:'resolver',k:'Referral',m:'live. NS → the .live servers',w:'The root zone doesn’t hold our records. It hands over the NS records for .live.',c:'live. → NS'},
+ {f:'resolver',t:'tld',k:'Query',m:'A? app.lmsgov.live',w:'Same question, one level down.'},
+ {f:'tld',t:'resolver',k:'Referral',m:'lmsgov.live NS → ns57.domaincontrol.com',w:'The .live zone holds only our delegation: the NS records we set at the registrar.',c:'lmsgov.live → NS'},
+ {f:'resolver',t:'auth',k:'Query',m:'A? app.lmsgov.live',w:'Now it asks our nameserver, which holds our zone.'},
+ {f:'auth',t:'resolver',k:'Answer',m:'CNAME '+ALB,w:'Our record is an alias: “go ask AWS’s name instead.”',c:'app.lmsgov.live → CNAME · TTL 300'},
+ {f:'resolver',t:'aws',k:'Query',m:'A? '+ALB,w:'The lookup restarts for AWS’s name. Its own walk through .com is usually cached, so it’s folded into one hop here.'},
+ {f:'aws',t:'resolver',k:'Answer',m:'A 203.0.113.10 · A 203.0.113.24',w:'AWS answers from its own zone with the nodes that are live right now.',c:'ALB name → A ×2 · TTL 60'},
+ {f:'resolver',t:'browser',k:'Answer',m:'CNAME + A 203.0.113.10, 203.0.113.24',w:'The resolver returns the whole chain and caches every piece.'},
+ {f:'browser',t:'alb',k:'Connect',m:'HTTPS → 203.0.113.10 · SNI: app.lmsgov.live',w:'DNS is done. The browser connects and still names our site, which matters for the certificate (chapter 11).'}];
+const WARM=[
+ {f:'browser',t:'resolver',k:'Query',m:'A? app.lmsgov.live',w:'Someone asked recently, so the resolver already has every piece cached.'},
+ {f:'resolver',t:'browser',k:'Answer',m:'CNAME + A 203.0.113.10, 203.0.113.24',w:'Answered from cache. No root, no .live, no AWS.'},
+ {f:'browser',t:'alb',k:'Connect',m:'HTTPS → 203.0.113.10 · SNI: app.lmsgov.live',w:'When the 60-second TTL on AWS’s answer runs out, the resolver will ask AWS again.'}];
+const WARMC=['live. → NS','lmsgov.live → NS','app.lmsgov.live → CNAME · TTL 300','ALB name → A ×2 · TTL 60'];
+const LABC={Query:'blue',Referral:'amber',Answer:'green',Connect:'',Ready:''};
+let mode='cold',steps=COLD,i=0,timer=null,anim=null;
+function edgePt(a,b){const dx=b.x-a.x,dy=b.y-a.y,s=Math.min((W/2+4)/Math.abs(dx||1e-9),(H/2+4)/Math.abs(dy||1e-9));return{x:a.x+dx*s,y:a.y+dy*s};}
+function setDot(p){dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);}
+function move(f,t){cancelAnimationFrame(anim);const p0=edgePt(N[f],N[t]),p1=edgePt(N[t],N[f]);if(reduce){setDot(p1);return;}
+ const st=performance.now(),d=650;const tick=now=>{let q=Math.min(1,(now-st)/d);q=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;setDot({x:p0.x+(p1.x-p0.x)*q,y:p0.y+(p1.y-p0.y)*q});if(q<1)anim=requestAnimationFrame(tick);};anim=requestAnimationFrame(tick);}
+function render(){
+ const tr=$('track');tr.innerHTML='';steps.forEach((_,j)=>{const s=document.createElement('span');if(j<i)s.className='on';tr.appendChild(s);});
+ for(const k in edges)edges[k].setAttribute('class','sim-edge');for(const k in nodes)nodes[k].setAttribute('class','sim-node');
+ for(let j=0;j<i;j++)edges[key(steps[j].f,steps[j].t)].setAttribute('class','sim-edge used');
+ const cache=mode==='warm'?[...WARMC]:[];for(let j=0;j<i;j++)if(steps[j].c)cache.push(steps[j].c);
+ const ul=$('cache');ul.innerHTML='';if(!cache.length){const li=document.createElement('li');li.className='empty';li.textContent='Empty. Nothing learned yet.';ul.appendChild(li);}
+ cache.forEach(c=>{const li=document.createElement('li');li.textContent=c;if(i>0&&steps[i-1].c===c)li.className='new';ul.appendChild(li);});
+ const tag=$('stepTag');
+ if(i===0){$('stepNo').textContent='Step 0 of '+steps.length;tag.textContent='Ready';tag.className='lab';$('stepMsg').textContent='Someone types app.lmsgov.live';
+  $('stepWhy').textContent=mode==='cold'?'Every cache is empty. Press Next hop.':'The resolver’s cache is already full from an earlier lookup. Press Next hop.';setDot({x:-50,y:-50});nodes.browser.setAttribute('class','sim-node on');return;}
+ const s=steps[i-1];$('stepNo').textContent=i+' / '+steps.length+' · '+N[s.f].t+' → '+N[s.t].t;tag.textContent=s.k;tag.className='lab '+(LABC[s.k]||'');
+ $('stepMsg').textContent=s.m;$('stepWhy').textContent=s.w;edges[key(s.f,s.t)].setAttribute('class','sim-edge on');nodes[s.f].setAttribute('class','sim-node on');nodes[s.t].setAttribute('class','sim-node on');move(s.f,s.t);}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play';}
+function next(){if(i<steps.length){i++;render();}else stop();}
+$('next').onclick=()=>{stop();next();};$('prev').onclick=()=>{stop();if(i>0){i--;render();}};$('reset').onclick=()=>{stop();i=0;render();};
+$('play').onclick=()=>{if(timer){stop();return;}if(i>=steps.length)i=0;$('play').textContent='Pause';next();timer=setInterval(()=>{if(i>=steps.length)stop();else next();},1900);};
+function setMode(m){stop();mode=m;steps=m==='cold'?COLD:WARM;i=0;$('cold').setAttribute('aria-pressed',m==='cold');$('warm').setAttribute('aria-pressed',m==='warm');render();}
+$('cold').onclick=()=>setMode('cold');$('warm').onclick=()=>setMode('warm');render();
+
+/* ---------- TTL ---------- */
+const TTL={60:['1 minute','+60 s','Short. AWS uses this on load balancer names so node changes spread fast.',8],300:['5 minutes','+5 min','A good everyday value for app records.',22],3600:['1 hour','+1 h','Fine for records that rarely change.',55],86400:['1 day','+1 day','Very slow to change. Common on NS records.',92]};
+function setTTL(v){const t=TTL[v];$('ttlBig').textContent=t[0];$('ttlEnd').textContent=t[1];$('ttlNote').textContent=t[2];$('ttlOld').style.width=t[3]+'%';document.querySelectorAll('#ttlSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ttl==v));}
+document.querySelectorAll('#ttlSeg button').forEach(b=>b.onclick=()=>setTTL(b.dataset.ttl));setTTL(300);
+
+/* ---------- ALB demo ---------- */
+const START=[{az:'ap-south-1a',ip:'203.0.113.10'},{az:'ap-south-1b',ip:'203.0.113.24'}];let albN=START.map(n=>({...n})),fresh=null;
+function drawAlb(){const box=$('nodes');box.innerHTML='';albN.forEach(n=>{const d=document.createElement('div');d.className='node'+(n.ip===fresh?' fresh':'');d.innerHTML='<span>'+n.az+'</span><span>'+n.ip+'</span>';box.appendChild(d);});
+ const ips=albN.map(n=>n.ip);$('cAr').textContent='CNAME → AWS’s name → '+ips.join(', ');const ok=ips.includes('203.0.113.10');$('cB').className='client '+(ok?'ok':'fail');$('cBst').textContent=ok?'WORKS':'BROKEN';}
+$('evReplace').onclick=()=>{const n=albN.find(x=>x.ip==='203.0.113.10');if(n){n.ip='203.0.113.57';fresh=n.ip;$('log').textContent='AWS replaced the ap-south-1a node; its new IP is 203.0.113.57. The CNAME client follows within 60 s. The copied IP now points at nothing.';}else $('log').textContent='Already replaced. Press Reset.';drawAlb();};
+$('evScale').onclick=()=>{if(albN.length<4){const ip=albN.length===2?'203.0.113.81':'203.0.113.92';albN.push({az:albN.length===2?'ap-south-1a':'ap-south-1b',ip});fresh=ip;$('log').textContent='AWS added '+ip+'. The CNAME client uses it automatically. The copied IP never learns it exists.';}else $('log').textContent='Enough nodes. Press Reset.';drawAlb();};
+$('evReset').onclick=()=>{albN=START.map(n=>({...n}));fresh=null;$('log').textContent='Both work today. Press a button.';drawAlb();};drawAlb();
+
+/* ---------- chooser ---------- */
+const ANS={sub:['CNAME','A subdomain has no other records, so one CNAME to <code>'+ALB+'</code> is all you need. Works at any DNS host.'],
+ r53:['A record with Alias on','Route 53 looks up the load balancer itself and answers with A records. Works on the root and follows IP changes.'],
+ other:['Forward, or move DNS','GoDaddy’s DNS has no Alias (<span class="ab"><b>A</b>NAME</span>) to an AWS load balancer. Either forward <code>lmsgov.live</code> to <code>app</code> or <code>www</code>, or move the zone to Route 53 (chapter 13).'],
+ fixed:['NLB or Global Accelerator','A <span class="ab"><b>N</b>etwork <b>L</b>oad <b>B</b>alancer</span> with an Elastic IP per Availability Zone, optionally in front of the ALB, or AWS Global Accelerator’s static IPs. Never a copied ALB IP.']};
+function choose(k){document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('ans').innerHTML='<div class="k">Create</div><div class="v">'+ANS[k][0]+'</div><p>'+ANS[k][1]+'</p>';}
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(b.dataset.k));choose('sub');
+
+/* ---------- tracer drawer ---------- */
+let trHost='gd',trTimer=null;
+function trPlan(raw){
+ const n=raw.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').split(/[\/?#:\s]/)[0].replace(/\.$/,'');
+ if(!/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/.test(n))return{err:'That doesn’t look like a domain. Try app.lmsgov.live.'};
+ const L=n.split('.'),tld=L.at(-1),apex=L.slice(-2).join('.'),ours=apex==='lmsgov.live',full=L.length,host=trHost==='gd'?'Our nameserver (GoDaddy)':'Our nameserver (Route 53)';
+ const ns=ours?(trHost==='gd'?'ns57.domaincontrol.com':'ns-512.awsdns-00.net'):'their DNS host';
+ const S=[{k:'Query',who:'Resolver',hl:-1,a:'A? '+n+' · not cached, start at the root'},{k:'Referral',who:'Root server',hl:0,a:'Not mine. Ask the .'+tld+' servers.'},{k:'Referral',who:'.'+tld+' server',hl:1,a:apex+' NS → '+ns}];
+ let alias=null,ok=true;
+ if(ours){
+  if(n==='app.lmsgov.live'){S.push({k:'Answer',who:host,hl:full,a:'CNAME → '+ALB});alias=S.length;S.push({k:'Answer',who:'AWS nameserver',hl:full,a:'A 203.0.113.10 · A 203.0.113.24'});}
+  else if(full===2){if(trHost==='r53')S.push({k:'Answer',who:host,hl:full,a:'A (Alias → stag-alb-app) 203.0.113.10 · 203.0.113.24'});else{S.push({k:'Problem',who:host,hl:full,a:'No CNAME allowed on the root and no Alias to the ALB here. Forward to app/www or move DNS to Route 53.'});ok=false;}}
+  else{S.push({k:'Problem',who:host,hl:full,a:'NXDOMAIN: we haven’t created '+n+' yet'});ok=false;}
+ }else S.push({k:'Answer',who:apex+' nameserver',hl:full,a:'A 203.0.113.77 (example)'});
+ if(ok)S.push({k:'Connect',who:'Your browser',hl:full,a:'HTTPS → '+(ours?'203.0.113.10':'203.0.113.77')+' · SNI: '+n});
+ return{n,L,S,alias};}
+const TRC={Query:'blue',Referral:'amber',Answer:'green',Problem:'red',Connect:''};
+function trRun(raw){clearInterval(trTimer);const P=trPlan(raw),box=$('trSteps');box.innerHTML='';$('trAlias').textContent='';
+ if(P.err){$('trName').innerHTML='<span class="tr-err" style="opacity:1">'+P.err+'</span>';return;}
+ $('trName').innerHTML=P.L.map((l,j)=>'<span data-i="'+j+'">'+l+'</span>').join('<span data-dot>.</span>')+'<span data-root>.</span>';
+ if(P.alias)$('trAlias').textContent='↳ CNAME target: '+ALB;
+ P.S.forEach(s=>{const li=document.createElement('li');li.innerHTML='<span class="lab '+TRC[s.k]+'">'+s.k+'</span><span class="who"></span><span class="ans"></span>';li.querySelector('.who').textContent=s.who;li.querySelector('.ans').textContent=s.a;box.appendChild(li);});
+ const lis=[...box.children],labs=[...$('trName').querySelectorAll('[data-i]')],dots=[...$('trName').querySelectorAll('[data-dot]')],root=$('trName').querySelector('[data-root]');let k=0,prev=-1;
+ function show(){const s=P.S[k],n=P.L.length;lis.forEach((li,j)=>{li.classList.toggle('seen',j<=k);li.classList.toggle('cur',j===k);});
+  labs.forEach((e,j)=>{const hit=s.hl>=n-j;e.className=hit?(n-j>prev?'hit cur':'hit'):'';});dots.forEach((e,j)=>{e.className=s.hl>=n-j?'hit':'';});
+  root.className=s.hl>=0?(prev<0?'hit cur':'hit'):'';$('trAlias').classList.toggle('on',P.alias!=null&&k>=P.alias);prev=Math.max(prev,s.hl);}
+ if(reduce){k=P.S.length-1;prev=P.L.length;show();lis.forEach(li=>li.classList.add('seen'));return;}
+ show();trTimer=setInterval(()=>{if(k>=P.S.length-1){clearInterval(trTimer);return;}k++;show();},850);}
+$('trForm').addEventListener('submit',e=>{e.preventDefault();trRun($('trIn').value);});
+document.querySelectorAll('.tr-ex button').forEach(b=>b.onclick=()=>{$('trIn').value=b.dataset.d;trRun(b.dataset.d);});
+function trHostSet(h){trHost=h;$('hGd').setAttribute('aria-pressed',h==='gd');$('hR53').setAttribute('aria-pressed',h==='r53');trRun($('trIn').value);}
+$('hGd').onclick=()=>trHostSet('gd');$('hR53').onclick=()=>trHostSet('r53');
+function openTr(){$('drawer').classList.add('open');$('scrim').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('openTrace').setAttribute('aria-expanded','true');trRun($('trIn').value);setTimeout(()=>$('trIn').focus(),reduce?0:250);}
+function closeTr(){$('drawer').classList.remove('open');$('scrim').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('openTrace').setAttribute('aria-expanded','false');$('openTrace').focus();}
+$('openTrace').onclick=openTr;$('closeTrace').onclick=closeTr;$('scrim').onclick=closeTr;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))closeTr();});
+
+/* ---------- copy, contents, progress ---------- */
+document.querySelectorAll('.code button').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.parentElement.querySelector('pre').innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500);},()=>{b.textContent='Select to copy';});}));
+const links=[...document.querySelectorAll('#toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function onScroll(){const h=document.documentElement;$('progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+ let cur=-1;secs.forEach((s,j)=>{if(s&&s.getBoundingClientRect().top<140)cur=j;});links.forEach((a,j)=>a.classList.toggle('on',j===cur));}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+</body>
+</html>
