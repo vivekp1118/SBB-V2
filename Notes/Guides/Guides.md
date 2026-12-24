@@ -10,3 +10,6 @@ One line per guide: what question it answers. Kept current by `/organize`.
 
 ## Security
 - `Security/Wi-Fi Pentest — Guided Decision Path.html` - decision path for a Wi-Fi pentest, step by step.
+
+## Git
+- [[DRYRUN git undo guide]] (`Git/`) - undo a commit: revert for shared history, reset for local.
