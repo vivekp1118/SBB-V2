@@ -46,13 +46,13 @@ for (const name of fs.readdirSync(skillsSrc)) {
 const settingsPath = path.join(claudeDir, 'settings.json');
 let settings = {};
 try { settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8')); } catch { /* none yet */ }
-const cmd = `node "${path.join(vault, 'scripts', 'sbb.mjs')}" sync`;
+const cmd = `node "${path.join(vault, 'scripts', 'sbb.mjs')}" start`;
 const isOurs = (h) => /sbb\.mjs|sync\.ps1/.test(h.command || '');
 const ss = (settings.hooks ??= {}).SessionStart ??= [];
 const already = ss.some((e) => e.hooks?.some((h) => h.command === cmd));
-if (already) log('hook: SessionStart sync already installed');
+if (already) log('hook: SessionStart start already installed');
 else {
-  log(`hook: installing SessionStart sync -> ${cmd}`);
+  log(`hook: installing SessionStart start (sync + project briefing) -> ${cmd}`);
   act(() => {
     if (fs.existsSync(settingsPath)) { fs.mkdirSync(path.join(sbbDir, 'backup'), { recursive: true }); fs.copyFileSync(settingsPath, path.join(sbbDir, 'backup', `settings-${stamp}.json`)); }
     settings.hooks.SessionStart = ss.map((e) => ({ ...e, hooks: (e.hooks || []).filter((h) => !isOurs(h)) })).filter((e) => e.hooks.length);

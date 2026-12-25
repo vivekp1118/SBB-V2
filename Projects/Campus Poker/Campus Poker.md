@@ -1,21 +1,18 @@
 ---
 type: project
-status: prototype
-updated: 2026-12-24
+repo: 
+status: active
+stack: 
+uses: 
+updated: 2026-12-25
 tags: [project]
 ---
 # Campus Poker
 
 **What:** "Velvet" campus poker app. Current artifact is the full player-journey prototype.
+**Repo:** (not recorded yet)
 
-## Docs
-- `design/Campus Poker — Velvet - Velvet · full player journey.html`
-
-## Decisions
-- (none recorded yet)
-
-## Open
-- [ ] Define scope, stack and next milestone
-
-## Log
-- 2026-12-24 - prototype filed into the system
+- [[Campus Poker Now]]
+- [[Campus Poker Backlog]]
+- [[Campus Poker Roadmap]]
+- `Docs/design/` - Velvet player-journey prototype (html)

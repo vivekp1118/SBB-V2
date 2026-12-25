@@ -1,27 +1,15 @@
-# Claude Compile - index
+# Claude Compile - second brain
 
-Daily engineering work, kept in one place. How it all works: [[SYSTEM]]. Rules every skill follows: [[RULES]].
+Daily engineering work, projects, shared libraries, docs and learning, in one synced vault (GitHub `SBB-V2` is the source of truth). How it works: [[SYSTEM]]. Rules every skill follows: [[RULES]].
 
-## _Staging/  (the dump: everything lands here first)
-Use the global skill /move-to-staging-bucket from anywhere, then run /organize here to sort it.
+## Where things are
+- **[[Projects]]** and **[[Libraries]]** - generated dashboards: status, what I'm doing now, open items, libs used, which machine has what. Each project/library has its own folder (hub, Docs, Backlog, Now, Roadmap, Log).
+- `Notes/Journal/` - daily notes (per machine), brainstorms with levels, inbox, weekly reviews, generated `Index.md`.
+- `Notes/Guides/` - reference guides ([[Guides]] says what each answers); `Notes/Diary/` - personal reflections.
+- `Machines/` - where each machine keeps each project's code.
+- `_Staging/` - the dump; run `/organize` to sort it. `_Duplicates-to-review/` - identical copies set aside.
 
-## Projects/  (one folder per project, sub-folders by kind of artifact)
-- KACHINS/ - hub: KACHINS.md; deployment/ (EC2 deployment note: md, pdf, docx), patches/ (kachins-fixes.patch)
-- Campus Poker/ - hub: Campus Poker.md; design/ (Velvet player-journey prototype)
+## Commands
+`/move-to-staging-bucket` (anywhere) - `/organize` (here) - `/register-project` (inside a repo) - `/track-it` - `/wind-up-day` - `/weekly-review`
 
-## Libraries/  (reusable utils and libs, one folder each)
-- API Keys/ - hub: API Keys.md; package/ (apikeys-complete.zip: library, docs walkthrough, notes, prototype history)
-
-## Notes/  (reference material not tied to one project)
-- Guides/ - Networking & DNS, Email, Security
-- Diary/ - Diary of Questions
-
-## _Duplicates-to-review/
-Byte-identical "(1)" copies of the KACHINS note. Safe to delete once you agree.
-
-## Convention
-New reusable lib/util -> Libraries/<Name>/{package,docs,...}. New project -> Projects/<Name>/{deployment,patches,design,docs,...}. New reference note -> Notes/Guides/<Topic>/. Same doc in several formats lives together in one folder.
-
-
-
-
+New machine: see "New machine" in [[SYSTEM]].

@@ -17,8 +17,8 @@ Quick, append-only capture into the self-management journal. Never closes the da
 2. **Watermark** (RULES section 7): find where the last run stopped; only what follows is new. Nothing new -> reply "Nothing new since last track." and stop, touching no files.
 3. Decide what to track from the new part only (or what the user pointed at). Ask only if truly unclear. Content is dated by today's day boundary, never back-filled onto older days.
 4. Snapshot per RULES section 2 if dirty. Create today's daily note from the template if missing (`status: open`).
-5. Route each item (dedupe by meaning against existing lines):
-   - belongs to a project/library with a hub -> hub `Open` / `Log` (RULES section 3); daily note only gets the `[[Name]]` mention under Actions or Done.
+5. **Find the project:** run `node <vault>/scripts/sbb.mjs whoami` (current directory). Route each item (dedupe by meaning against existing lines), per RULES section 3:
+   - project work (matched project, or one named by the user) -> its files: new/changed work items to `<Name> Backlog.md`, current focus to `<Name> Now.md` (overwrite), what happened to `Log/YYYY-MM <machine>.md` (`- YYYY-MM-DD HH:MM text`), plans to `<Name> Roadmap.md`. The daily note gets only a `[[Name]]` mention under Actions/Done. Then run `node <vault>/scripts/sbb.mjs dashboard`.
    - project-less -> daily `Tasks` (`- [ ]`), `Actions`, `Blockers`, `Patched` (problem -> fix), `Done`.
    - a topic being explored -> create/update `Brainstorms/<Topic>.md`: set `level`, add a Level log row, link from daily `Brainstorms` as `[[Topic]] - L<n>`.
    - Redact secrets (RULES section 4).

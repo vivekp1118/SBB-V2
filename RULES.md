@@ -34,11 +34,22 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 | `chore` | any | `snapshot` / `init` | `chore(snapshot): before organize` |
 | `sys` | manual edits to the system | `rules`/`skills` | `sys(rules): add day boundary` |
 
-## 3. Open items live in ONE place
-- A project/library with a hub note (`Projects/<Name>/<Name>.md`, `Libraries/<Name>/<Name>.md`): its tasks, blockers and follow-ups go **only** in the hub's `Open` section (`- [ ] item`, blockers as `- [ ] BLOCKED: item - why`, optional `(since YYYY-MM-DD)`). Never copy them into the daily note; the daily note mentions the project as `[[Name]]` in Focus/Actions/Done.
-- The daily note's Tasks/Blockers sections hold only **project-less, day-scoped** items.
-- Resolving an item: tick it in the hub, add one line to the daily `Patched` or `Done`, add one hub `Log` line.
+## 3. Project state lives in its project folder, once
+Every registered project/library (`Projects/<Name>/` or `Libraries/<Name>/`, identified by the `repo:` URL in its hub frontmatter) has five parts. Write each fact to exactly one:
 
+| Part | File | Holds |
+|---|---|---|
+| Docs | `Docs/` | design, runbooks, learnings; link to docs that live in the code repo, don't copy them |
+| Backlog | `<Name> Backlog.md` | `## Doing / Ready / Ideas / Blocked`, items as `- [ ] text` (blockers go under Blocked with the reason). The single home for open items. |
+| Now | `<Name> Now.md` | what I'm doing right now: 1-3 lines, overwritten, never appended |
+| Roadmap | `<Name> Roadmap.md` | future plans: next milestone, later |
+| Activity | `Log/YYYY-MM <machine>.md` | append-only `- YYYY-MM-DD HH:MM what happened`, one file per machine per month |
+
+- **Which project?** Run `node <vault>/scripts/sbb.mjs whoami` in the current directory (matches the git remote, or a `.sbb` marker file). A repo with no match: say so and suggest `/register-project`; its items go to the daily note meanwhile. Work about another registered project goes to that project's files by name.
+- The daily note (`Daily/<day>/<machine>.md`) is a cross-project summary: it mentions `[[Name]]` in Actions/Done and holds only **project-less** tasks/blockers. Never copy backlog items into it.
+- Resolving an item: tick it in Backlog (or move under Doing as work starts), add one Log line and one `Patched`/`Done` line in the daily note.
+- After editing any project file, run `node <vault>/scripts/sbb.mjs dashboard` (regenerates `Projects/Projects.md` and `Libraries/Libraries.md`; generated, never hand-edited).
+- Shared libs: a project's hub frontmatter `uses: apikeys@^1.0.0, razorpay-lib@^2.0.0`; a library's hub has `version:` and `package:` (npm name). The dashboard derives "Used by" from this.
 ## 4. Secrets
 Never write passwords, tokens, API keys, private keys, connection strings with credentials into any note, hub or commit message. Write `[redacted]` and say what kind it was. Before filing staged text files (`/organize`), scan for: `AKIA[0-9A-Z]{16}`, `BEGIN .*PRIVATE KEY`, `(password|passwd|secret|token|api[_-]?key)/s*[=:]\s*\S{6,}`. On a hit: report file + line, leave it in `_Staging`, do not commit until the user decides. `.gitignore` already excludes `.env*`, `*.pem`, `*.key`.
 

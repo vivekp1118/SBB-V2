@@ -16,7 +16,7 @@ Turns what happened into a minimal, structured journal note (Obsidian markdown).
 1. Day = RULES section 1. Snapshot per RULES section 2 if dirty. Read today's note (it may hold `/track-it` entries), touched brainstorms and hubs.
 2. Scan only what is **after the watermark** (RULES section 7; never re-process tracked parts): what was the user working on, the problem, what was tried, fixed, stuck, next.
 3. If the current directory is a git repo, add that day's commits as Actions: `git log --since="<day> 04:00" --author=<git user.name> --oneline` (one line each, linked to the project). Skip silently otherwise.
-4. Write/merge `Daily/<day>/<machine>.md` (template below). Keep tracked entries, add missing ones, merge near-duplicates, drop noise. Set `status: wound-up`. Project items follow RULES section 3 (hub `Open`/`Log`, not the daily note).
+4. Write/merge `Daily/<day>/<machine>.md` (template below). Keep tracked entries, add missing ones, merge near-duplicates, drop noise. Set `status: wound-up`. Project work follows RULES section 3: find the project with `node <vault>/scripts/sbb.mjs whoami`, update its `Now` (what is in progress/next), `Backlog` (tick done, add new), `Roadmap` if plans changed, and append `Log` lines; the daily note only mentions `[[Name]]`. Then run `node <vault>/scripts/sbb.mjs dashboard`.
 5. Brainstorms: create/update `Brainstorms/<Topic>.md`; bump `level` only if it truly advanced; add a Level log row.
 6. Regenerate the index: `node <vault>/scripts/sbb.mjs index` (it builds `Index.md` from the notes; never edit it by hand).
 7. Update `~/.sbb/track-state.json` (RULES section 7), then commit per RULES: `windup(<day>): finalize day, N brainstorms`, body one line per file touched, `Skill: wind-up-day`.
