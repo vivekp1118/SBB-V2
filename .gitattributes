@@ -1,0 +1,7 @@
+* text=auto
+*.md text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.zip binary
+*.pdf binary
+*.docx binary

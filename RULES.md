@@ -8,11 +8,11 @@ The day rolls over at **04:00**, not midnight. Get it from `node <vault>/scripts
 
 ## 2. Sync and commit protocol (every skill run that changes files)
 Remote: `origin` = `ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git` (SSH over port 443; port 22 is blocked here). **origin/main is the source of truth.**
-0. **Pull first:** `git fetch origin main`; if behind and the tree is clean, `git pull --ff-only origin main`. Offline -> say so and continue locally. Diverged -> stop and tell the user.
+0. **Pull first:** run `node <vault>/scripts/sbb.mjs sync`. It fetches and rebases onto origin/main (autostash), so machines that touched different files never diverge. Offline -> it says so, continue locally. Conflict -> it aborts the rebase and names the files: stop and tell the user.
 1. **Snapshot first:** if `git status --porcelain` is non-empty before you start, commit it: `chore(snapshot): before <skill>` (body: `Skill: <skill>`).
 2. Do the work.
 3. **One structured commit** for the run, only if something changed: `git add -A`, then commit. Pass the message with several `-m` flags (one per paragraph/line), never via a file (avoids BOM and quoting bugs).
-4. **Push after committing:** `git push origin main` (plain push only). Offline/failed -> say so; the next session's startup sync retries. Never amend, reset, rebase or force-push, and never push or commit when a secret was flagged (see 4).
+4. **Push after committing:** run `node <vault>/scripts/sbb.mjs sync` again (it pushes, retrying once after a rebase if another machine pushed first). Failed/offline -> say so; the next startup sync retries. Never amend, reset, force-push, and never push or commit when a secret was flagged (see 4).
 5. Not a git repo or git missing: say so once, continue without committing.
 
 **Format**
@@ -45,11 +45,11 @@ Never write passwords, tokens, API keys, private keys, connection strings with c
 ## 5. Which note a thought belongs in
 - `Notes/Journal/Brainstorms/<Topic>.md` - work or problem topics with a level (L1-L5).
 - `Notes/Diary/` - personal reflections and questions not tied to work.
-- `Notes/Journal/Inbox.md` - a raw idea with no home yet: `- YYYY-MM-DD idea text`. `/weekly-review` triages it.
+- `Notes/Journal/Inbox/<machine>.md` - a raw idea with no home yet: `- YYYY-MM-DD idea text`. `/weekly-review` triages it.
 
 ## 6. Quality
 One line per item (~20 words), verbs first, no narration. Facts only, never invent progress. Link don't copy (`[[Name]]`, paths in backticks). No duplicates: update the existing line. One note per topic. Never rewrite past days. Never delete files.
 
-## 7. Watermark (`Notes/Journal/.track-state.json`)
+## 7. Watermark (`~/.sbb/track-state.json`)
 `{"anchors":[{"at":"2026-12-24 18:40","anchor":"first ~80 chars of last user message covered","anchor2":"same for the one before it","covered":"<=15 words on what was tracked up to there"}]}` newest last, max 5.
 Find the newest anchor (or anchor2) in the conversation; only text after it is new. Not found (new/resumed/compacted session): treat the visible conversation as new and dedupe against `covered`, today's and yesterday's daily notes, and brainstorm notes. Write the new anchor only after notes (and the commit) succeeded. Matching is heuristic: when unsure, skip rather than duplicate.
