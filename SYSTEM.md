@@ -5,7 +5,7 @@ A personal self-management system for daily software-engineering work: **dump ->
 ## Flow
 
 ```
-anything, anywhere --/move-to-staging-bucket--> _Staging/ --/sbn-organize--> Projects | Libraries | Notes
+anything, anywhere --/sbn-move-to-staging-bucket--> _Staging/ --/sbn-organize--> Projects | Libraries | Notes
 conversation ------/sbn-track-it (anytime)-------\
                                               +--> Notes/Journal/Daily + Brainstorms
 conversation ------/sbn-wind-up-day (end of day)-/
