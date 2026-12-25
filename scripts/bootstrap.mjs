@@ -42,6 +42,16 @@ for (const name of fs.readdirSync(skillsSrc)) {
   act(() => fs.symlinkSync(target, link, process.platform === 'win32' ? 'junction' : 'dir'));
 }
 
+// 2b. remove stale links (skills renamed or deleted in the vault)
+for (const e of fs.readdirSync(skillsDst, { withFileTypes: true })) {
+  const link = path.join(skillsDst, e.name);
+  try {
+    if (!fs.lstatSync(link).isSymbolicLink()) continue;
+    const tgt = path.resolve(path.dirname(link), fs.readlinkSync(link));
+    if (tgt.startsWith(skillsSrc) && !fs.existsSync(tgt)) { log(`skill ${e.name}: stale link removed`); act(() => fs.unlinkSync(link)); }
+  } catch { /* ignore */ }
+}
+
 // 3. SessionStart hook in ~/.claude/settings.json (replaces any older vault-sync hook)
 const settingsPath = path.join(claudeDir, 'settings.json');
 let settings = {};

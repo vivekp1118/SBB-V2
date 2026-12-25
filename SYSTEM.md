@@ -5,10 +5,10 @@ A personal self-management system for daily software-engineering work: **dump ->
 ## Flow
 
 ```
-anything, anywhere --/move-to-staging-bucket--> _Staging/ --/organize--> Projects | Libraries | Notes
-conversation ------/track-it (anytime)-------\
+anything, anywhere --/move-to-staging-bucket--> _Staging/ --/sbb-organize--> Projects | Libraries | Notes
+conversation ------/sbb-track-it (anytime)-------\
                                               +--> Notes/Journal/Daily + Brainstorms
-conversation ------/wind-up-day (end of day)-/
+conversation ------/sbb-wind-up-day (end of day)-/
 ```
 
 ## Folders
@@ -21,19 +21,19 @@ conversation ------/wind-up-day (end of day)-/
 | `Notes/Guides/<Topic>/` | Reference material (Networking & DNS, Email, Security) |
 | `Notes/Diary/` | Personal diaries and journals |
 | `Notes/Journal/` | Self-management log (see below). |
-| `_Duplicates-to-review/` | Identical copies set aside by `/organize`. Delete when sure. |
-| `README.md` | Short index of what lives where. Kept current by `/organize`. |
+| `_Duplicates-to-review/` | Identical copies set aside by `/sbb-organize`. Delete when sure. |
+| `README.md` | Short index of what lives where. Kept current by `/sbb-organize`. |
 
 ## Skills
 
 | Skill | Scope | Does |
 |---|---|---|
-| `/move-to-staging-bucket` | **Global** (`~/.claude/skills`) | Moves files/folders from anywhere into `_Staging/`. Never overwrites (` (2)` suffix). Doesn't sort. |
-| `/organize` | **Here only** (`.claude/skills`) | Reads each staged item, files it per the folders above, sets duplicates aside, updates `README.md`. Asks once if unsure; never deletes. |
-| `/track-it` | **Global** | Mid-day capture (new content only) into hubs, today's note, brainstorms, or `Inbox/<machine>.md` for raw ideas. Doesn't close the day. |
-| `/wind-up-day` | **Global** | End-of-day: finalizes today's note (+ today's git commits), hubs, brainstorms, `Index.md` (generated). Re-runnable. |
-| `/register-project` | **Global** | Registers the current repo as a project or shared library: folder, hub, backlog, now, roadmap, log; records this machine's path. |
-| `/weekly-review` | **Global** | Weekly roll-up, Inbox triage, stale-item review, Index collapse. |
+| `/sbb-move-to-staging-bucket` | **Global** (`~/.claude/skills`) | Moves files/folders from anywhere into `_Staging/`. Never overwrites (` (2)` suffix). Doesn't sort. |
+| `/sbb-organize` | **Here only** (`.claude/skills`) | Reads each staged item, files it per the folders above, sets duplicates aside, updates `README.md`. Asks once if unsure; never deletes. |
+| `/sbb-track-it` | **Global** | Mid-day capture (new content only) into hubs, today's note, brainstorms, or `Inbox/<machine>.md` for raw ideas. Doesn't close the day. |
+| `/sbb-wind-up-day` | **Global** | End-of-day: finalizes today's note (+ today's git commits), hubs, brainstorms, `Index.md` (generated). Re-runnable. |
+| `/sbb-register-project` | **Global** | Registers the current repo as a project or shared library: folder, hub, backlog, now, roadmap, log; records this machine's path. |
+| `/sbb-weekly-review` | **Global** | Weekly roll-up, Inbox triage, stale-item review, Index collapse. |
 
 ## Journal (`Notes/Journal/`)
 
@@ -66,7 +66,7 @@ Machines/<machine>.md   where this machine keeps each project's code
 Projects/Projects.md, Libraries/Libraries.md   GENERATED dashboards (status, now, open items, libs, machines; used-by matrix)
 ```
 
-- **Self-aware:** the startup hook runs `sbb.mjs start`: sync, then a briefing for the repo you opened Claude in (status, Now, next 3 backlog items, blockers, recent log, libs). Unregistered repos are flagged. `/register-project` adds one.
+- **Self-aware:** the startup hook runs `sbb.mjs start`: sync, then a briefing for the repo you opened Claude in (status, Now, next 3 backlog items, blockers, recent log, libs). Unregistered repos are flagged. `/sbb-register-project` adds one.
 - **Shared libs:** one git repo per lib, released as semver tags and installed with `git+ssh://...#semver:^x.y.z` (see the API Keys `multi-repo-libraries.md`). The brain catalogues them: hub `version:`/`package:`, projects' `uses:`; the dashboard derives "Used by".
 - **Three machines:** each writes only its own files (daily note, inbox, log, machine file); generated files are rebuilt, never edited. See "GitHub sync".
 ## Rules, commits and safety
@@ -86,17 +86,17 @@ New files: `Journal/Inbox/<machine>.md` (raw ideas), `Journal/Weekly/` (weekly n
 
 ## Daily routine
 
-1. Park anything new: `/move-to-staging-bucket` (from any project).
-2. In `<vault>`: `/organize`.
-3. During the day: `/track-it` whenever something worth keeping happens.
-4. End of day: `/wind-up-day`.
+1. Park anything new: `/sbb-move-to-staging-bucket` (from any project).
+2. In `<vault>`: `/sbb-organize`.
+3. During the day: `/sbb-track-it` whenever something worth keeping happens.
+4. End of day: `/sbb-wind-up-day`.
 
 ## Where things live
 
 - Skill sources: `system/skills/<name>/SKILL.md` in this repo; `bootstrap` links them into `~/.claude/skills` (junction on Windows, symlink elsewhere)
-- Local skill: `<vault>/.claude/skills/organize/SKILL.md`
+- Local skill: `<vault>/.claude/skills/sbb-organize/SKILL.md`
 - Skills load at session start; restart a session after editing them.
-- Limit: skills only see the current conversation. Run `/track-it` in each session of a multi-session day.
+- Limit: skills only see the current conversation. Run `/sbb-track-it` in each session of a multi-session day.
 
 ## GitHub sync
 

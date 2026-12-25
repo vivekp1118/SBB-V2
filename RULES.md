@@ -1,6 +1,6 @@
 # RULES - shared by every skill
 
-Read this before acting. Skills: `/move-to-staging-bucket`, `/organize`, `/track-it`, `/wind-up-day`, `/weekly-review`.
+Read this before acting. Skills: `/sbb-move-to-staging-bucket`, `/sbb-organize`, `/sbb-track-it`, `/sbb-wind-up-day`, `/sbb-weekly-review`.
 **Locate the vault:** `<vault>` = `vault` and `<machine>` = `machine` in `~/.sbb/config.json` (Windows: `%USERPROFILE%\.sbb\config.json`), written by `node <clone>/scripts/bootstrap.mjs`. Run git as `git -C <vault> ...`. Skills may run on Windows, macOS or Linux: use only portable commands (`node`, `git`).
 
 ## 1. Day boundary
@@ -26,11 +26,11 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 | type | skill | scope | example |
 |---|---|---|---|
-| `stage` | move-to-staging-bucket | `staging` | `stage(staging): park 2 items` |
-| `organize` | organize | project/library name, or `multi` | `organize(KACHINS): file deployment note and patch` |
-| `track` | track-it | day `YYYY-MM-DD` | `track(2026-12-24): +3 actions, 1 blocker` |
-| `windup` | wind-up-day | day | `windup(2026-12-24): finalize day, 2 brainstorms` |
-| `weekly` | weekly-review | ISO week `2026-W52` | `weekly(2026-W52): review, archive 6 days` |
+| `stage` | sbb-move-to-staging-bucket | `staging` | `stage(staging): park 2 items` |
+| `organize` | sbb-organize | project/library name, or `multi` | `organize(KACHINS): file deployment note and patch` |
+| `track` | sbb-track-it | day `YYYY-MM-DD` | `track(2026-12-24): +3 actions, 1 blocker` |
+| `windup` | sbb-wind-up-day | day | `windup(2026-12-24): finalize day, 2 brainstorms` |
+| `weekly` | sbb-weekly-review | ISO week `2026-W52` | `weekly(2026-W52): review, archive 6 days` |
 | `chore` | any | `snapshot` / `init` | `chore(snapshot): before organize` |
 | `sys` | manual edits to the system | `rules`/`skills` | `sys(rules): add day boundary` |
 
@@ -45,18 +45,18 @@ Every registered project/library (`Projects/<Name>/` or `Libraries/<Name>/`, ide
 | Roadmap | `<Name> Roadmap.md` | future plans: next milestone, later |
 | Activity | `Log/YYYY-MM <machine>.md` | append-only `- YYYY-MM-DD HH:MM what happened`, one file per machine per month |
 
-- **Which project?** Run `node <vault>/scripts/sbb.mjs whoami` in the current directory (matches the git remote, or a `.sbb` marker file). A repo with no match: say so and suggest `/register-project`; its items go to the daily note meanwhile. Work about another registered project goes to that project's files by name.
+- **Which project?** Run `node <vault>/scripts/sbb.mjs whoami` in the current directory (matches the git remote, or a `.sbb` marker file). A repo with no match: say so and suggest `/sbb-register-project`; its items go to the daily note meanwhile. Work about another registered project goes to that project's files by name.
 - The daily note (`Daily/<day>/<machine>.md`) is a cross-project summary: it mentions `[[Name]]` in Actions/Done and holds only **project-less** tasks/blockers. Never copy backlog items into it.
 - Resolving an item: tick it in Backlog (or move under Doing as work starts), add one Log line and one `Patched`/`Done` line in the daily note.
 - After editing any project file, run `node <vault>/scripts/sbb.mjs dashboard` (regenerates `Projects/Projects.md` and `Libraries/Libraries.md`; generated, never hand-edited).
 - Shared libs: a project's hub frontmatter `uses: apikeys@^1.0.0, razorpay-lib@^2.0.0`; a library's hub has `version:` and `package:` (npm name). The dashboard derives "Used by" from this.
 ## 4. Secrets
-Never write passwords, tokens, API keys, private keys, connection strings with credentials into any note, hub or commit message. Write `[redacted]` and say what kind it was. Before filing staged text files (`/organize`), scan for: `AKIA[0-9A-Z]{16}`, `BEGIN .*PRIVATE KEY`, `(password|passwd|secret|token|api[_-]?key)/s*[=:]\s*\S{6,}`. On a hit: report file + line, leave it in `_Staging`, do not commit until the user decides. `.gitignore` already excludes `.env*`, `*.pem`, `*.key`.
+Never write passwords, tokens, API keys, private keys, connection strings with credentials into any note, hub or commit message. Write `[redacted]` and say what kind it was. Before filing staged text files (`/sbb-organize`), scan for: `AKIA[0-9A-Z]{16}`, `BEGIN .*PRIVATE KEY`, `(password|passwd|secret|token|api[_-]?key)/s*[=:]\s*\S{6,}`. On a hit: report file + line, leave it in `_Staging`, do not commit until the user decides. `.gitignore` already excludes `.env*`, `*.pem`, `*.key`.
 
 ## 5. Which note a thought belongs in
 - `Notes/Journal/Brainstorms/<Topic>.md` - work or problem topics with a level (L1-L5).
 - `Notes/Diary/` - personal reflections and questions not tied to work.
-- `Notes/Journal/Inbox/<machine>.md` - a raw idea with no home yet: `- YYYY-MM-DD idea text`. `/weekly-review` triages it.
+- `Notes/Journal/Inbox/<machine>.md` - a raw idea with no home yet: `- YYYY-MM-DD idea text`. `/sbb-weekly-review` triages it.
 
 ## 6. Quality
 One line per item (~20 words), verbs first, no narration. Facts only, never invent progress. Link don't copy (`[[Name]]`, paths in backticks). No duplicates: update the existing line. One note per topic. Never rewrite past days. Never delete files.

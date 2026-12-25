@@ -1,5 +1,5 @@
 ---
-name: track-it
+name: sbb-track-it
 description: Use when the user says "track it", "track this", "log this", "idea:" or wants to record progress, a blocker, a fix, or a brainstorm point mid-day without ending the day. Appends concise entries to today's Obsidian daily note, project hubs and brainstorm notes, tracks only what is new since the last run, and makes a structured git commit. Does not close the day.
 ---
 
@@ -7,9 +7,9 @@ description: Use when the user says "track it", "track this", "log this", "idea:
 
 **Find the vault first:** `<vault>` = `vault` in `~/.sbb/config.json` (Windows: `%USERPROFILE%\.sbb\config.json`). Missing -> tell the user to run `node <clone>/scripts/bootstrap.mjs`.
 
-Quick, append-only capture into the self-management journal. Never closes the day (that is `/wind-up-day`). Read `<vault>/RULES.md` first; it defines the day boundary, commit protocol, open-items rule, secrets rule and watermark.
+Quick, append-only capture into the self-management journal. Never closes the day (that is `/sbb-wind-up-day`). Read `<vault>/RULES.md` first; it defines the day boundary, commit protocol, open-items rule, secrets rule and watermark.
 
-**Vault:** `<vault>/Notes/Journal` - `Daily/<day>/<machine>.md`, `Brainstorms/<Topic>.md`, `Inbox/<machine>.md`, `~/.sbb/track-state.json`. Templates are in `../wind-up-day/SKILL.md`.
+**Vault:** `<vault>/Notes/Journal` - `Daily/<day>/<machine>.md`, `Brainstorms/<Topic>.md`, `Inbox/<machine>.md`, `~/.sbb/track-state.json`. Templates are in `../sbb-wind-up-day/SKILL.md`.
 
 ## Steps
 
@@ -22,5 +22,5 @@ Quick, append-only capture into the self-management journal. Never closes the da
    - project-less -> daily `Tasks` (`- [ ]`), `Actions`, `Blockers`, `Patched` (problem -> fix), `Done`.
    - a topic being explored -> create/update `Brainstorms/<Topic>.md`: set `level`, add a Level log row, link from daily `Brainstorms` as `[[Topic]] - L<n>`.
    - Redact secrets (RULES section 4).
-6. Update `~/.sbb/track-state.json` (new anchor with `anchor`, `anchor2`, `covered`) once the notes are written, then commit per RULES: `track(<day>): <+N actions, N blockers, ...>`, body one line per file touched with what was added, `Skill: track-it`.
+6. Update `~/.sbb/track-state.json` (new anchor with `anchor`, `anchor2`, `covered`) once the notes are written, then commit per RULES: `track(<day>): <+N actions, N blockers, ...>`, body one line per file touched with what was added, `Skill: sbb-track-it`.
 7. Reply with 1-3 lines: what was added and where.

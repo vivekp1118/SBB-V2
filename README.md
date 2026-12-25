@@ -7,9 +7,9 @@ Daily engineering work, projects, shared libraries, docs and learning, in one sy
 - `Notes/Journal/` - daily notes (per machine), brainstorms with levels, inbox, weekly reviews, generated `Index.md`.
 - `Notes/Guides/` - reference guides ([[Guides]] says what each answers); `Notes/Diary/` - personal reflections.
 - `Machines/` - where each machine keeps each project's code.
-- `_Staging/` - the dump; run `/organize` to sort it. `_Duplicates-to-review/` - identical copies set aside.
+- `_Staging/` - the dump; run `/sbb-organize` to sort it. `_Duplicates-to-review/` - identical copies set aside.
 
 ## Commands
-`/move-to-staging-bucket` (anywhere) - `/organize` (here) - `/register-project` (inside a repo) - `/track-it` - `/wind-up-day` - `/weekly-review`
+`/sbb-move-to-staging-bucket` (anywhere) - `/sbb-organize` (here) - `/sbb-register-project` (inside a repo) - `/sbb-track-it` - `/sbb-wind-up-day` - `/sbb-weekly-review`
 
 New machine: see "New machine" in [[SYSTEM]].
