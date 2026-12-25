@@ -68,7 +68,7 @@ What / Where, Status, Docs (links to files in the folder), Decisions, Open (chec
 
 ## Rules, commits and safety
 
-All skills follow [[RULES]]: 04:00 day boundary, open items only in the project hub, no secrets in notes (scan before filing), and **every run ends in one structured git commit** (`<type>(<scope>): <summary>` with a body listing each change; types `stage`, `organize`, `track`, `windup`, `weekly`, `chore`, `sys`). A snapshot commit precedes any run on a dirty tree, so every skill run can be undone with `git revert`. Nothing is ever pushed.
+All skills follow [[RULES]]: 04:00 day boundary, open items only in the project hub, no secrets in notes (scan before filing), and **every run ends in one structured git commit** (`<type>(<scope>): <summary>` with a body listing each change; types `stage`, `organize`, `track`, `windup`, `weekly`, `chore`, `sys`). A snapshot commit precedes any run on a dirty tree, so every skill run can be undone with `git revert`. Runs pull first and push after (plain push, never force); `origin/main` on GitHub (`vivekp1118/SBB-V2`) is the source of truth.
 
 New files: `Journal/Inbox.md` (raw ideas), `Journal/Weekly/` (weekly notes), `Guides/Guides.md` (what each guide answers).
 
@@ -95,3 +95,9 @@ New files: `Journal/Inbox.md` (raw ideas), `Journal/Weekly/` (weekly notes), `Gu
 - Skills load at session start; restart a session after editing them.
 - Limit: skills only see the current conversation. Run `/track-it` in each session of a multi-session day.
 
+## GitHub sync
+
+- Remote `origin` = `ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git`. Uses the SSH key in `~/.ssh`; port 443 because port 22 times out on this network.
+- **Startup sync:** a global `SessionStart` hook (matcher `startup`, in `~/.claude/settings.json`) runs `scripts/sync.ps1`. It fetches, then: pulls if behind (clean tree, fast-forward only), pushes if ahead, reports if in sync, dirty, offline or diverged. It never merges, discards or force-pushes, and its one-line result is shown at session start.
+- Each skill also pulls before and pushes after its own commit (see RULES).
+- Not covered by the hook: `resume`/`clear` sessions. Run `powershell -File scripts\sync.ps1` by hand any time.

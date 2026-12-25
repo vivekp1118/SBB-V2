@@ -6,11 +6,13 @@ Root: `C:\Claude Compile`. Run git as `git -C "C:\Claude Compile" ...`.
 ## 1. Day boundary
 The day rolls over at **04:00**, not midnight. Day = `(Get-Date).AddHours(-4).ToString('yyyy-MM-dd')`. Winding up at 00:30 files under the previous date.
 
-## 2. Commit protocol (every skill run that changes files)
+## 2. Sync and commit protocol (every skill run that changes files)
+Remote: `origin` = `ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git` (SSH over port 443; port 22 is blocked here). **origin/main is the source of truth.**
+0. **Pull first:** `git fetch origin main`; if behind and the tree is clean, `git pull --ff-only origin main`. Offline -> say so and continue locally. Diverged -> stop and tell the user.
 1. **Snapshot first:** if `git status --porcelain` is non-empty before you start, commit it: `chore(snapshot): before <skill>` (body: `Skill: <skill>`).
 2. Do the work.
 3. **One structured commit** for the run, only if something changed: `git add -A`, then commit. Pass the message with several `-m` flags (one per paragraph/line), never via a file (avoids BOM and quoting bugs).
-4. Never push, amend, reset, rebase or force. Never commit when a secret was flagged (see 4).
+4. **Push after committing:** `git push origin main` (plain push only). Offline/failed -> say so; the next session's startup sync retries. Never amend, reset, rebase or force-push, and never push or commit when a secret was flagged (see 4).
 5. Not a git repo or git missing: say so once, continue without committing.
 
 **Format**
