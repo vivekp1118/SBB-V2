@@ -64,7 +64,7 @@ What / Where, Status, Docs (links to files in the folder), Decisions, Open (chec
 
 `/organize` creates and maintains hubs; `/track-it` and `/wind-up-day` add Log lines and sync Open items.
 
-**Obsidian:** open `C:\Claude Compile` as the vault (not just `Notes/Journal`) so `[[KACHINS]]` links from daily notes resolve to the hubs.
+**Obsidian:** open `<vault>` as the vault (not just `Notes/Journal`) so `[[KACHINS]]` links from daily notes resolve to the hubs.
 
 ## Rules, commits and safety
 
@@ -84,20 +84,27 @@ New files: `Journal/Inbox.md` (raw ideas), `Journal/Weekly/` (weekly notes), `Gu
 ## Daily routine
 
 1. Park anything new: `/move-to-staging-bucket` (from any project).
-2. In `C:\Claude Compile`: `/organize`.
+2. In `<vault>`: `/organize`.
 3. During the day: `/track-it` whenever something worth keeping happens.
 4. End of day: `/wind-up-day`.
 
 ## Where things live
 
-- Global skills: `C:\Users\vivekp\.claude\skills\{move-to-staging-bucket,track-it,wind-up-day}\SKILL.md`
-- Local skill: `C:\Claude Compile\.claude\skills\organize\SKILL.md`
+- Skill sources: `system/skills/<name>/SKILL.md` in this repo; `bootstrap` links them into `~/.claude/skills` (junction on Windows, symlink elsewhere)
+- Local skill: `<vault>/.claude/skills/organize/SKILL.md`
 - Skills load at session start; restart a session after editing them.
 - Limit: skills only see the current conversation. Run `/track-it` in each session of a multi-session day.
 
 ## GitHub sync
 
 - Remote `origin` = `ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git`. Uses the SSH key in `~/.ssh`; port 443 because port 22 times out on this network.
-- **Startup sync:** a global `SessionStart` hook (matcher `startup`, in `~/.claude/settings.json`) runs `scripts/sync.ps1`. It fetches, then: pulls if behind (clean tree, fast-forward only), pushes if ahead, reports if in sync, dirty, offline or diverged. It never merges, discards or force-pushes, and its one-line result is shown at session start.
+- **Startup sync:** a global `SessionStart` hook (matcher `startup`, in `~/.claude/settings.json`) runs `node scripts/sbb.mjs sync`. It fetches, then: pulls if behind (clean tree, fast-forward only), pushes if ahead, reports if in sync, dirty, offline or diverged. It never merges, discards or force-pushes, and its one-line result is shown at session start.
 - Each skill also pulls before and pushes after its own commit (see RULES).
-- Not covered by the hook: `resume`/`clear` sessions. Run `powershell -File scripts\sync.ps1` by hand any time.
+- Not covered by the hook: `resume`/`clear` sessions. Run `node scripts/sbb.mjs sync` by hand any time.
+
+## New machine
+
+1. Add this machine's SSH key to GitHub (`ssh-keygen -t ed25519`; add the `.pub` under Settings > SSH keys).
+2. Clone: `git clone git@github.com:vivekp1118/SBB-V2.git` (if port 22 is blocked: `git clone ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git`).
+3. `node <clone>/scripts/bootstrap.mjs` (add `--dry` to preview). It writes `~/.sbb/config.json`, links the skills, installs the startup hook. Idempotent.
+4. Open the clone as the Obsidian vault and start a new Claude Code session.

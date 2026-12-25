@@ -5,6 +5,8 @@ description: Use when the user runs /organize or asks to sort the staging bucket
 
 # Organize (Claude Compile only)
 
+**Find the vault first:** `<vault>` = `vault` in `~/.sbb/config.json` (Windows: `%USERPROFILE%\.sbb\config.json`). Missing -> tell the user to run `node <clone>/scripts/bootstrap.mjs`.
+
 Sorts `_Staging/` into the structure in `README.md` / `SYSTEM.md`. Read `RULES.md` first.
 
 ## Steps
@@ -18,7 +20,7 @@ Sorts `_Staging/` into the structure in `README.md` / `SYSTEM.md`. Read `RULES.m
    - Same document in several formats goes in the same folder.
 4. Identical hash to an existing file or another staged item -> `_Duplicates-to-review/`. Never delete.
 5. Genuinely ambiguous (new vs existing project, unclear purpose) -> ask once, batching all questions; leave those in `_Staging/`.
-6. Move with `Move-Item -LiteralPath`, never overwrite (` (2)` suffix), no content edits, don't unpack archives.
+6. Move, never overwrite (` (2)` suffix), no content edits, don't unpack archives.
 7. **Hubs:** every `Projects/<Name>/` and `Libraries/<Name>/` has `<Name>.md` (template in `SYSTEM.md`). Create it for new ones (facts from the files only; unknown -> "(none recorded yet)"); for existing ones add the new docs to `Docs` and one `Log` line. Open items follow RULES section 3.
 8. **Area index:** for each `Notes/Guides/<Topic>/` area keep `Notes/Guides/Guides.md` current: one line per guide, `- [[title]] / path - what it answers (<=15 words)`, grouped by topic. This is what makes html/pdf guides findable.
 9. Update `README.md` index.

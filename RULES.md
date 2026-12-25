@@ -1,10 +1,10 @@
 # RULES - shared by every skill
 
 Read this before acting. Skills: `/move-to-staging-bucket`, `/organize`, `/track-it`, `/wind-up-day`, `/weekly-review`.
-Root: `C:\Claude Compile`. Run git as `git -C "C:\Claude Compile" ...`.
+**Locate the vault:** `<vault>` = `vault` and `<machine>` = `machine` in `~/.sbb/config.json` (Windows: `%USERPROFILE%\.sbb\config.json`), written by `node <clone>/scripts/bootstrap.mjs`. Run git as `git -C <vault> ...`. Skills may run on Windows, macOS or Linux: use only portable commands (`node`, `git`).
 
 ## 1. Day boundary
-The day rolls over at **04:00**, not midnight. Day = `(Get-Date).AddHours(-4).ToString('yyyy-MM-dd')`. Winding up at 00:30 files under the previous date.
+The day rolls over at **04:00**, not midnight. Get it from `node <vault>/scripts/sbb.mjs info` (`day`, `week`, `machine`). Winding up at 00:30 files under the previous date.
 
 ## 2. Sync and commit protocol (every skill run that changes files)
 Remote: `origin` = `ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git` (SSH over port 443; port 22 is blocked here). **origin/main is the source of truth.**
@@ -35,12 +35,12 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 | `sys` | manual edits to the system | `rules`/`skills` | `sys(rules): add day boundary` |
 
 ## 3. Open items live in ONE place
-- A project/library with a hub note (`Projects\<Name>\<Name>.md`, `Libraries\<Name>\<Name>.md`): its tasks, blockers and follow-ups go **only** in the hub's `Open` section (`- [ ] item`, blockers as `- [ ] BLOCKED: item - why`, optional `(since YYYY-MM-DD)`). Never copy them into the daily note; the daily note mentions the project as `[[Name]]` in Focus/Actions/Done.
+- A project/library with a hub note (`Projects/<Name>/<Name>.md`, `Libraries/<Name>/<Name>.md`): its tasks, blockers and follow-ups go **only** in the hub's `Open` section (`- [ ] item`, blockers as `- [ ] BLOCKED: item - why`, optional `(since YYYY-MM-DD)`). Never copy them into the daily note; the daily note mentions the project as `[[Name]]` in Focus/Actions/Done.
 - The daily note's Tasks/Blockers sections hold only **project-less, day-scoped** items.
 - Resolving an item: tick it in the hub, add one line to the daily `Patched` or `Done`, add one hub `Log` line.
 
 ## 4. Secrets
-Never write passwords, tokens, API keys, private keys, connection strings with credentials into any note, hub or commit message. Write `[redacted]` and say what kind it was. Before filing staged text files (`/organize`), scan for: `AKIA[0-9A-Z]{16}`, `BEGIN .*PRIVATE KEY`, `(password|passwd|secret|token|api[_-]?key)\s*[=:]\s*\S{6,}`. On a hit: report file + line, leave it in `_Staging`, do not commit until the user decides. `.gitignore` already excludes `.env*`, `*.pem`, `*.key`.
+Never write passwords, tokens, API keys, private keys, connection strings with credentials into any note, hub or commit message. Write `[redacted]` and say what kind it was. Before filing staged text files (`/organize`), scan for: `AKIA[0-9A-Z]{16}`, `BEGIN .*PRIVATE KEY`, `(password|passwd|secret|token|api[_-]?key)/s*[=:]\s*\S{6,}`. On a hit: report file + line, leave it in `_Staging`, do not commit until the user decides. `.gitignore` already excludes `.env*`, `*.pem`, `*.key`.
 
 ## 5. Which note a thought belongs in
 - `Notes/Journal/Brainstorms/<Topic>.md` - work or problem topics with a level (L1-L5).
@@ -50,6 +50,6 @@ Never write passwords, tokens, API keys, private keys, connection strings with c
 ## 6. Quality
 One line per item (~20 words), verbs first, no narration. Facts only, never invent progress. Link don't copy (`[[Name]]`, paths in backticks). No duplicates: update the existing line. One note per topic. Never rewrite past days. Never delete files.
 
-## 7. Watermark (`Notes\Journal\.track-state.json`)
+## 7. Watermark (`Notes/Journal/.track-state.json`)
 `{"anchors":[{"at":"2026-12-24 18:40","anchor":"first ~80 chars of last user message covered","anchor2":"same for the one before it","covered":"<=15 words on what was tracked up to there"}]}` newest last, max 5.
 Find the newest anchor (or anchor2) in the conversation; only text after it is new. Not found (new/resumed/compacted session): treat the visible conversation as new and dedupe against `covered`, today's and yesterday's daily notes, and brainstorm notes. Write the new anchor only after notes (and the commit) succeeded. Matching is heuristic: when unsure, skip rather than duplicate.
