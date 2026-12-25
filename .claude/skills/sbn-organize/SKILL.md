@@ -1,6 +1,6 @@
 ---
-name: sbb-organize
-description: Use when the user runs /sbb-organize or asks to sort the staging bucket. Sorts everything in _Staging into Projects/, Libraries/, Notes/ following the folder convention, scans for secrets, keeps project hubs, area indexes and README current, and makes structured git commits.
+name: sbn-organize
+description: Use when the user runs /sbn-organize or asks to sort the staging bucket. Sorts everything in _Staging into Projects/, Libraries/, Notes/ following the folder convention, scans for secrets, keeps project hubs, area indexes and README current, and makes structured git commits.
 ---
 
 # Organize (Claude Compile only)
@@ -24,5 +24,5 @@ Sorts `_Staging/` into the structure in `README.md` / `SYSTEM.md`. Read `RULES.m
 7. **Hubs:** every `Projects/<Name>/` and `Libraries/<Name>/` has `<Name>.md` (template in `SYSTEM.md`). Create it for new ones (facts from the files only; unknown -> "(none recorded yet)"); for existing ones add the new docs to `Docs` and one `Log` line. Open items follow RULES section 3.
 8. **Area index:** for each `Notes/Guides/<Topic>/` area keep `Notes/Guides/Guides.md` current: one line per guide, `- [[title]] / path - what it answers (<=15 words)`, grouped by topic. This is what makes html/pdf guides findable.
 9. Update `README.md` index.
-10. Commit per RULES. One commit per run: `organize(<project|library|multi>): <summary>`, body = `- item -> destination` per item, plus `- left in staging: ... (reason)` if any, `Skill: sbb-organize`.
+10. Commit per RULES. One commit per run: `organize(<project|library|multi>): <summary>`, body = `- item -> destination` per item, plus `- left in staging: ... (reason)` if any, `Skill: sbn-organize`.
 11. Report a table `item -> destination`, what stayed in staging and why. `_Staging/` ends empty except unresolved items.

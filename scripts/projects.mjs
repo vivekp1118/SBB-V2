@@ -42,7 +42,7 @@ const section = (text, title) => (new RegExp(`^## ${title}\\s*\\n([\\s\\S]*?)(?=
 export function brief(cwd = process.cwd()) {
   const w = whoami(cwd);
   if (!w.inRepo || path.resolve(w.root) === path.resolve(vault)) return '';
-  if (!w.project) return w.repo ? `[second-brain] This repo (${normRepo(w.repo)}) is not registered in the brain. Run /sbb-register-project to add it, or ignore if it is not tracked work.` : '';
+  if (!w.project) return w.repo ? `[second-brain] This repo (${normRepo(w.repo)}) is not registered in the brain. Run /sbn-register-project to add it, or ignore if it is not tracked work.` : '';
   const p = w.project, n = p.name;
   const backlog = read(path.join(p.dir, `${n} Backlog.md`));
   const next = [...section(backlog, 'Doing'), ...section(backlog, 'Ready')].slice(0, 3);
@@ -56,7 +56,7 @@ export function brief(cwd = process.cwd()) {
   if (next.length) lines.push(`Next: ${next.map((x, i) => `${i + 1}) ${x}`).join('  ')}${blocked ? `  (+${blocked} blocked)` : ''}`);
   if (recent.length) lines.push(`Recent: ${recent.join(' | ').replace(/- /g, '')}`);
   if (p.fm.uses) lines.push(`Uses libs: ${p.fm.uses}`);
-  lines.push('/sbb-track-it logs to this project automatically.');
+  lines.push('/sbn-track-it logs to this project automatically.');
   return lines.join('\n');
 }
 
