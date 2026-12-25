@@ -84,4 +84,8 @@ else {
   log(`git: no origin; adding ${url}`);
   act(() => sh('git', ['-C', vault, 'remote', 'add', 'origin', url]));
 }
+// 5. git hooks (commit-message format, secret scan) are committed in .githooks
+log('git hooks: core.hooksPath=.githooks');
+act(() => sh('git', ['-C', vault, 'config', 'core.hooksPath', '.githooks']));
+if (sh('node', ['-v']).status !== 0) log('WARNING: node not on PATH; hooks and scripts need it.');
 log('done. Open a NEW Claude Code session so skills and the hook load.');

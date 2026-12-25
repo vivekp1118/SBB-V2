@@ -48,8 +48,8 @@ Every registered project/library (`Projects/<Name>/` or `Libraries/<Name>/`, ide
 - **Which project?** Run `node <vault>/scripts/sbb.mjs whoami` in the current directory (matches the git remote, or a `.sbb` marker file). A repo with no match: say so and suggest `/sbn-register-project`; its items go to the daily note meanwhile. Work about another registered project goes to that project's files by name.
 - The daily note (`Daily/<day>/<machine>.md`) is a cross-project summary: it mentions `[[Name]]` in Actions/Done and holds only **project-less** tasks/blockers. Never copy backlog items into it.
 - Resolving an item: tick it in Backlog (or move under Doing as work starts), add one Log line and one `Patched`/`Done` line in the daily note.
-- After editing any project file, run `node <vault>/scripts/sbb.mjs dashboard` (regenerates `Projects/Projects.md` and `Libraries/Libraries.md`; generated, never hand-edited).
-- Shared libs: a project's hub frontmatter `uses: apikeys@^1.0.0, razorpay-lib@^2.0.0`; a library's hub has `version:` and `package:` (npm name). The dashboard derives "Used by" from this.
+- `Projects/Projects.md`, `Libraries/Libraries.md` and `Notes/Journal/Index.md` are static Obsidian Dataview notes. Never regenerate or hand-edit them; they update themselves from hub frontmatter.
+- Shared libs: a project's hub frontmatter `uses: apikeys@^1.0.0, razorpay-lib@^2.0.0`; a library's hub has `version:` and `package:` (npm name). The Libraries dashboard derives "Used by" from this.
 ## 4. Secrets
 Never write passwords, tokens, API keys, private keys, connection strings with credentials into any note, hub or commit message. Write `[redacted]` and say what kind it was. Before filing staged text files (`/sbn-organize`), scan for: `AKIA[0-9A-Z]{16}`, `BEGIN .*PRIVATE KEY`, `(password|passwd|secret|token|api[_-]?key)/s*[=:]\s*\S{6,}`. On a hit: report file + line, leave it in `_Staging`, do not commit until the user decides. `.gitignore` already excludes `.env*`, `*.pem`, `*.key`.
 

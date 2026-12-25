@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// Enforces RULES.md section 4: block staged secrets. Scans only added lines.
+import { spawnSync } from 'node:child_process';
+const d = spawnSync('git', ['diff', '--cached', '-U0', '--no-color', '--diff-filter=AM'], { encoding: 'utf8', maxBuffer: 1 << 28 }).stdout || '';
+const pats = [/AKIA[0-9A-Z]{16}/, /BEGIN [A-Z ]*PRIVATE KEY/, /(password|passwd|secret|token|api[_-]?key)\s*[=:]\s*(?!\[redacted\])\S{6,}/i];
+let file = '', hits = [];
+for (const l of d.split('\n')) {
+  if (l.startsWith('+++ ')) file = l.slice(6);
+  else if (l.startsWith('+') && pats.some((p) => p.test(l))) hits.push(`  ${file}: ${l.slice(1, 80).replace(/(\S{4})\S+/g, '$1...')}`);
+}
+if (hits.length) { console.error(`commit blocked: possible secret (RULES.md section 4). Replace with [redacted] and retry.\n${hits.join('\n')}`); process.exit(1); }

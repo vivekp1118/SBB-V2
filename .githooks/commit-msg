@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// Enforces RULES.md section 2: "<type>(<scope>): <summary>" and a "Skill:" trailer for skill-made commits.
+import fs from 'node:fs';
+const msg = fs.readFileSync(process.argv[2], 'utf8').replace(/^\uFEFF/, '');
+const first = msg.split('\n')[0];
+if (/^(Merge|Revert|fixup!|squash!) /.test(first) || /^#/.test(first)) process.exit(0);
+const m = /^(stage|organize|track|windup|weekly|chore|sys)\([^)\s][^)]*\): \S.{0,70}$/.exec(first);
+const skillTypes = ['stage', 'organize', 'track', 'windup', 'weekly'];
+const bad = !m ? 'subject must be "<type>(<scope>): <summary>" with type stage|organize|track|windup|weekly|chore|sys (max 72 chars)'
+  : skillTypes.includes(m[1]) && !/^Skill: \S+/m.test(msg) ? `type "${m[1]}" needs a "Skill: <name>" trailer` : '';
+if (bad) { console.error(`commit rejected (RULES.md section 2): ${bad}\n  got: ${first}`); process.exit(1); }

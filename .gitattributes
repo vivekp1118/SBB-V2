@@ -5,3 +5,4 @@
 *.zip binary
 *.pdf binary
 *.docx binary
+.githooks/* text eol=lf
