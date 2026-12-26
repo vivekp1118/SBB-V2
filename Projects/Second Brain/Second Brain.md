@@ -17,3 +17,5 @@ tags: [project]
 - [[Second Brain Roadmap]] - future plans
 - `Docs/` - design, runbooks, learnings
 - `Log/` - activity per machine per month
+
+- [[Second Brain Repo]] - GitHub repo metadata (`sbb.mjs meta`)

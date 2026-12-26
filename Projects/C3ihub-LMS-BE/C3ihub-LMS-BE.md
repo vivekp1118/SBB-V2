@@ -17,3 +17,5 @@ tags: [project]
 - [[C3ihub-LMS-BE Roadmap]] - future plans
 - `Docs/` - design, runbooks, learnings
 - `Log/` - activity per machine per month
+
+- [[C3ihub-LMS-BE Repo]] - GitHub repo metadata (`sbb.mjs meta`)

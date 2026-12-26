@@ -21,3 +21,5 @@ tags: [library]
 
 ## Status
 PostgreSQL: 13 contract tests pass on PGlite; example ran end to end. **Untested:** MongoDB on a real replica set; PostgreSQL under concurrent load.
+
+- [[API Keys Repo]] - GitHub repo metadata (`sbb.mjs meta`)

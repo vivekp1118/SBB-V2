@@ -16,3 +16,5 @@ tags: [project]
 - [[Campus Poker Backlog]]
 - [[Campus Poker Roadmap]]
 - `Docs/design/` - Velvet player-journey prototype (html)
+
+- [[Campus Poker Repo]] - GitHub repo metadata (`sbb.mjs meta`)

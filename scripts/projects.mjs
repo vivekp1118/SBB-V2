@@ -82,6 +82,7 @@ ${type === 'library' ? '**Used by:** see [[Libraries]]' : '**Uses:** (libs, e.g.
 - [[${n} Now]] - what I'm doing now
 - [[${n} Backlog]] - ready / ideas / blocked
 - [[${n} Roadmap]] - future plans
+- [[${n} Repo]] - GitHub repo metadata (\`sbb.mjs meta\`)
 - \`Docs/\` - design, runbooks, learnings
 - \`Log/\` - activity per machine per month
 `,
@@ -89,6 +90,34 @@ ${type === 'library' ? '**Used by:** see [[Libraries]]' : '**Uses:** (libs, e.g.
   backlog: (n) => `# ${n} - Backlog\n\n## Doing\n\n## Ready\n\n## Ideas\n\n## Blocked\n`,
   roadmap: (n) => `# ${n} - Roadmap\n\n## Next milestone\n\n## Later\n`,
 };
+
+// Writes <Name> Repo.md for every project from this machine's clone (no GitHub API or token needed).
+export function meta() {
+  const paths = Object.fromEntries([...read(path.join(vault, 'Machines', `${machine}.md`)).matchAll(/^\| (.+?) \| `(.+?)` \|$/gm)].map((m) => [m[1], m[2]]));
+  const done = hubs().map((h) => {
+    const file = path.join(h.dir, `${h.name} Repo.md`), root = paths[h.name];
+    const g = (...a) => (root ? gitIn(root, a) : '');
+    const url = g('remote', 'get-url', 'origin') || h.fm.repo;
+    // never overwrite collected data with blanks from a machine that has no clone
+    if (!g('rev-parse', 'HEAD') && fs.existsSync(file)) return `${h.name}: kept (no clone here)`;
+    const head = g('symbolic-ref', '--short', 'refs/remotes/origin/HEAD') || ['origin/main', 'origin/master'].find((b) => g('rev-parse', '--verify', '-q', b)) || 'HEAD';
+    const repo = url ? normRepo(url) : '';
+    const list = (t) => t.split('\n').filter(Boolean);
+    const rows = [
+      ['Repository', repo], ['Web', repo.startsWith('github.com/') ? `https://${repo}` : ''], ['Clone URL', url],
+      ['Default branch', head.replace('origin/', '')], ['Commits', g('rev-list', '--count', head)],
+      ['First commit', list(g('log', '--reverse', '--format=%as', head))[0]], ['Latest commit', g('log', '-1', '--format=%as %h %s', head)],
+      ['Remote branches', list(g('for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin')).filter((b) => b !== 'HEAD').join(', ')],
+      ['Tags', list(g('tag', '--sort=-creatordate')).slice(0, 10).join(', ')],
+      ['Contributors', list(g('shortlog', '-sn', head)).map((l) => l.trim().replace(/^(\d+)\s+(.+)$/, '$2 ($1)')).join(', ')],
+      ['Stack', h.fm.stack],
+    ];
+    const note = !url ? 'No GitHub repo recorded. Run /sbn-register-project inside its clone.' : !root ? 'No clone recorded on this machine.' : `As of ${dayInfo().day}, from the clone on ${machine}.`;
+    fs.writeFileSync(file, `# ${h.name} - Repo\n\n${note}\n\n| Field | Value |\n|---|---|\n${rows.map(([k, v]) => `| ${k} | ${(url && v ? v : '-').replace(/\|/g, '/')} |`).join('\n')}\n`);
+    return `${h.name}: written`;
+  });
+  return done.join('\n');
+}
 
 export function register(argv) {
   const get = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : undefined; };

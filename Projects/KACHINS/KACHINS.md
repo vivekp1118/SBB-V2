@@ -23,3 +23,5 @@ tags: [project]
 ## Decisions
 - Deploy on IP:3300 as an isolated compose project; no nginx/cert changes (existing sites untouched).
 - Subdomain `kachins.tectonniix.in` blocked: no DNS records.
+
+- [[KACHINS Repo]] - GitHub repo metadata (`sbb.mjs meta`)
