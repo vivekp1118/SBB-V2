@@ -9,8 +9,10 @@ import { spawnSync } from 'node:child_process';
 const dry = process.argv.includes('--dry');
 const mi = process.argv.indexOf('--machine');
 const vault = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const machine = mi > 0 ? process.argv[mi + 1] : os.hostname().toLowerCase().replace(/[^a-z0-9-]/g, '-');
 const home = os.homedir();
+// keep the name from an earlier run: macOS hostnames change with the network
+const saved = (() => { try { return JSON.parse(fs.readFileSync(path.join(home, '.sbb', 'config.json'), 'utf8')).machine; } catch { return null; } })();
+const machine = mi > 0 ? process.argv[mi + 1] : saved || os.hostname().split('.')[0].toLowerCase().replace(/[^a-z0-9-]/g, '-');
 const sbbDir = path.join(home, '.sbb');
 const claudeDir = path.join(home, '.claude');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -83,6 +85,9 @@ else {
   const url = ok22 ? 'git@github.com:vivekp1118/SBB-V2.git' : 'ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git';
   log(`git: no origin; adding ${url}`);
   act(() => sh('git', ['-C', vault, 'remote', 'add', 'origin', url]));
+}
+for (const k of ['user.name', 'user.email']) {
+  if (!sh('git', ['-C', vault, 'config', k]).stdout.trim()) log(`git: ${k} is not set, commits will fail. Run: git config --global ${k} "..."`);
 }
 // 5. git hooks (commit-message format, secret scan) are committed in .githooks
 log('git hooks: core.hooksPath=.githooks');

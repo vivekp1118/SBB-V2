@@ -107,7 +107,9 @@ New files: `Journal/Inbox/<machine>.md` (raw ideas), `Journal/Weekly/` (weekly n
 
 ## New machine
 
-1. Add this machine's SSH key to GitHub (`ssh-keygen -t ed25519`; add the `.pub` under Settings > SSH keys).
-2. Clone: `git clone git@github.com:vivekp1118/SBB-V2.git` (if port 22 is blocked: `git clone ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git`).
-3. `node <clone>/scripts/bootstrap.mjs` (add `--dry` to preview). It writes `~/.sbb/config.json`, links the skills, installs the startup hook, enables the git hooks (`core.hooksPath=.githooks`: commit-message format and secret scan). Idempotent.
+1. Install git and Node, then add this machine's SSH key to GitHub (`ssh-keygen -t ed25519`; add the `.pub` under Settings > SSH keys).
+2. Clone and set up in one line (port 443 URL works where port 22 is blocked):
+   - macOS / Linux: `git clone ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git && sh SBB-V2/setup.sh`
+   - Windows: `git clone ssh://git@ssh.github.com:443/vivekp1118/SBB-V2.git; .\SBB-V2\setup.cmd`
+3. `setup` runs `scripts/bootstrap.mjs` (add `--dry` to preview): writes `~/.sbb/config.json`, links the skills, installs the startup hook, enables the git hooks. Idempotent.
 4. Open the clone as the Obsidian vault, install the **Dataview** community plugin and enable *JavaScript queries* in its settings (dashboards render from it), then start a new Claude Code session.

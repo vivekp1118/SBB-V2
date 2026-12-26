@@ -41,8 +41,8 @@ const section = (text, title) => (new RegExp(`^## ${title}\\s*\\n([\\s\\S]*?)(?=
 
 export function brief(cwd = process.cwd()) {
   const w = whoami(cwd);
-  if (!w.inRepo || path.resolve(w.root) === path.resolve(vault)) return '';
-  if (!w.project) return w.repo ? `[second-brain] This repo (${normRepo(w.repo)}) is not registered in the brain. Run /sbn-register-project to add it, or ignore if it is not tracked work.` : '';
+  if (!w.inRepo) return '';
+  if (!w.project) return w.repo && path.resolve(w.root) !== path.resolve(vault) ? `[second-brain] This repo (${normRepo(w.repo)}) is not registered in the brain. Run /sbn-register-project to add it, or ignore if it is not tracked work.` : '';
   const p = w.project, n = p.name;
   const backlog = read(path.join(p.dir, `${n} Backlog.md`));
   const next = [...section(backlog, 'Doing'), ...section(backlog, 'Ready')].slice(0, 3);
